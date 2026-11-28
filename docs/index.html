@@ -1148,9 +1148,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <p class="tufte-changelog" lang="zh-Hans"><mark class="tufte-changelog-mark"><a class="internal-link" href="#change-log">更新日志</a></mark>——每次发布带来了什么，见本页末尾。</p>
 
-<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments and rendered backlinks — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
+<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments, rendered backlinks, a two-panel workspace, and pins and icons for the file explorer — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
 
-<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰与渲染的反向链接——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
+<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰、渲染的反向链接、双面板工作区，以及文件列表的置顶与图标——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
 
 <p lang="en">Manual installation still works: put <code>theme.css</code> and <code>manifest.json</code> from a theme release into <code>YourVault/.obsidian/themes/Tufte/</code>, and <code>main.js</code>, <code>manifest.json</code> and <code>styles.css</code> from a Suite release into <code>YourVault/.obsidian/plugins/tufte-suite/</code>. Requirements: Obsidian 1.4.0 or newer (Bases styling targets 1.9+); no fonts to install and no network access — ET Book and Cabin are embedded in the stylesheet.</p>
 
@@ -1158,9 +1158,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <h3 id="how-to-set-up"><span lang="en">How to set up</span><span lang="zh-Hans">如何设置</span></h3>
 
-<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, four modules<sup class="tufte-sidenote-ref" data-ref="1">1</sup>. Each does one job:</p>
+<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, six modules<sup class="tufte-sidenote-ref" data-ref="1">1</sup>. Each does one job:</p>
 
-<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含四个模块<sup class="tufte-sidenote-ref" data-ref="1">1</sup>。各司其职：</p>
+<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含六个模块<sup class="tufte-sidenote-ref" data-ref="1">1</sup>。各司其职：</p>
 
 <div class="callout" data-callout="sidenote" data-label="1"><div class="callout-title"><div class="callout-title-inner">1</div></div><div class="callout-content"><p><span lang="en">The theme lives at <code>.obsidian/themes/Tufte/</code>, the Suite at <code>.obsidian/plugins/tufte-suite/</code>. ET Book and Cabin are embedded in the stylesheet, so nothing is fetched from the network.</span><span lang="zh-Hans">主题位于 <code>.obsidian/themes/Tufte/</code>，Suite 位于 <code>.obsidian/plugins/tufte-suite/</code>。ET Book 与 Cabin 已内嵌于样式表，不从网络获取任何字体。</span></p></div></div>
 
@@ -1170,6 +1170,8 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Tufte Figures</strong> — the figure system: three layouts, multi-image rows, image quilts, sizing, click-to-enlarge, and auto-numbered clickable references.</li>
 <li><strong>Tufte Inline</strong> — renders the <code>^^new thought^^</code>, <code>&amp;&amp;lead-in&amp;&amp;</code>, and <code>@@首字下沉@@</code> shorthands, and wraps a selection in any of them by command.</li>
 <li><strong>Tufte Backlinks</strong> — renders Linked/Unlinked mention snippets as formatted Markdown: headings at body size, the backlink reference itself bold, underlined and accent red.</li>
+<li><strong>Roam Research Sidebar Mode</strong> — off by default: a main panel and one sidebar panel after Roam Research, with stacked tabs as flat bars.</li>
+<li><strong>Explorer Pins and Icons</strong> — pins files and folders to the top of their folder in the file explorer, and gives any item an icon and a color.</li>
 </ul>
 
 <ul lang="zh-Hans">
@@ -1178,6 +1180,8 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Tufte Figures</strong>——插图系统：三种版式、多图并排、图片拼贴、尺寸设定、点击放大，以及自动编号的可点击引用。</li>
 <li><strong>Tufte Inline</strong>——渲染 <code>^^新思^^</code>、<code>&amp;&amp;导语&amp;&amp;</code> 与 <code>@@首字下沉@@</code> 三种简写，并可用命令把选区包入其中任一种。</li>
 <li><strong>Tufte Backlinks</strong>——把「链接提及／未链接提及」的片段渲染为排好版的 Markdown：标题落回正文字号，反链引用本身加粗、加下划线并作红色。</li>
+<li><strong>Roam Research Sidebar Mode</strong>——默认关闭：仿照 Roam Research 的主面板加一个侧边面板，堆叠的标签页呈扁平横条。</li>
+<li><strong>Explorer Pins and Icons</strong>——在文件列表中把文件与文件夹置顶于所在文件夹，并为任一项设定图标与颜色。</li>
 </ul>
 
 <p lang="en">There is nothing to configure: every style below is plain Markdown the moment the theme and plugin are on. What <em>is</em> worth setting up is speed. Each style has a command in the palette (<code>⌘P</code>), and every command can carry a hotkey; the table shows the bindings used in the theme's development vault — mnemonic first letters, <code>⌥</code> for inserting, <code>⌃⌥</code> for revising. To bind them, open <strong>Settings → Hotkeys</strong> and search <em>tufte</em>.</p>
@@ -1615,6 +1619,17 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4><span lang="en">Tufte (theme)</span><span lang="zh-Hans">Tufte（主题）</span></h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.23.0</strong> (2026-11-28)<ul>
+<li>Light mode: the whole frame takes the page's paper</li>
+<li>Folder names in full ink in the file explorer</li>
+<li>Properties as a card: closer rows, fitted key column</li>
+<li>Property tags and lists end in a red period</li>
+<li>Property dates without the calendar and link icons</li>
+<li>Checked boxes keep their border, with a red tick</li>
+<li>Finished tasks in light grey, not struck through</li>
+<li>No hover frame around callouts in the editor</li>
+<li>Hover previews show the note's title</li>
+<li>Pair with Tufte Suite 1.4.0</li></ul></li>
 <li><strong>1.22.0</strong> (2026-11-03)<ul>
 <li>Callouts take the code block's ground and width</li>
 <li>Code blocks and callouts on a dark grey in dark mode</li>
@@ -1661,6 +1676,17 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.23.0</strong>（2026-11-28）<ul>
+<li>浅色模式下整个外框取页面的纸色</li>
+<li>文件列表中的文件夹名称改用全墨色</li>
+<li>属性呈卡片样式：行距收紧，键列宽度随内容</li>
+<li>属性中的标签与列表以红色句点结尾</li>
+<li>属性中的日期去掉日历与链接图标</li>
+<li>已勾选的复选框保留边框，勾为红色</li>
+<li>已完成的任务改为浅灰，不加删除线</li>
+<li>编辑器中的标注块悬停时不再出现边框</li>
+<li>悬停预览显示笔记标题</li>
+<li>请与 Tufte Suite 1.4.0 搭配</li></ul></li>
 <li><strong>1.22.0</strong>（2026-11-03）<ul>
 <li>标注块取代码块的底色与宽度</li>
 <li>深色模式下代码块与标注块改用深灰底色</li>
@@ -1709,6 +1735,13 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4>Tufte Suite</h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.4.0</strong> (2026-11-28)<ul>
+<li>Add Roam Research Sidebar Mode, off by default</li>
+<li>Add Explorer Pins and Icons, on by default</li>
+<li>Pin files and folders to the top of their folder</li>
+<li>Give any file or folder an icon and a color</li>
+<li>Import pins and icons from File Explorer++ and Iconize</li>
+<li>Pair with theme Tufte 1.23.0</li></ul></li>
 <li><strong>1.3.1</strong> (2026-11-03)<ul>
 <li>Sidenote numbers print raised in PDF exports</li>
 <li>Pair with theme Tufte 1.22.0</li></ul></li>
@@ -1736,6 +1769,13 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.4.0</strong>（2026-11-28）<ul>
+<li>新增 Roam Research Sidebar Mode，默认关闭</li>
+<li>新增 Explorer Pins and Icons，默认开启</li>
+<li>文件与文件夹可置顶于所在文件夹</li>
+<li>任一文件或文件夹可设图标与颜色</li>
+<li>从 File Explorer++ 与 Iconize 导入置顶与图标</li>
+<li>请与主题 Tufte 1.23.0 搭配</li></ul></li>
 <li><strong>1.3.1</strong>（2026-11-03）<ul>
 <li>导出 PDF 时旁注编号以上标印出</li>
 <li>请与主题 Tufte 1.22.0 搭配</li></ul></li>

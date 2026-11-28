@@ -839,6 +839,22 @@ body.theme-dark {
      below); the underline supplies the affordance instead. */
   --tag-color-hover:      var(--tag-color);
   --tag-decoration-hover: underline;
+  /* A finished task recedes; it is not crossed out. Stock Obsidian
+     strikes it through and mutes it, and the rule through the words
+     is a second mark for a state the ticked box already shows, one
+     that also makes the line harder to read back. Here the text only
+     goes light: --tufte-done-ink is the ink mixed into the paper, so
+     one figure gives a light grey on the cream and a dim one on the
+     dark paper (45% ink: about #949491 on light, #747369 on dark;
+     38% was tried and came back: the text should stay legible).
+     That is below the 4.5:1 this theme keeps for text meant to be
+     read (--tufte-faint), on purpose — it is the one place where
+     text is meant to step back. Raise the percentage for more ink.
+     Both --checklist-done-* are app.css's own tokens, read by its
+     Reading-view and editor rules alike. */
+  --tufte-done-ink:            color-mix(in srgb, var(--tufte-ink) 45%, var(--tufte-bg));
+  --checklist-done-color:      var(--tufte-done-ink);
+  --checklist-done-decoration: none;
   /* highlight — rendered as red ink rather than a highlighter-pen
      ground. Background is dropped; the <mark> rules below color the
      text with the Tufte accent. --highlight-mix-blend-mode is the real
@@ -908,16 +924,38 @@ body.theme-dark {
   --metadata-divider-color:         transparent;
   --metadata-divider-color-hover:   transparent;
   --metadata-divider-color-focus:   transparent;
-  /* Rows set close: a little more air than Obsidian's cramped 3px
-     default, but tight enough to read as a short list of front-matter
-     rather than a form — the type carries the hierarchy now, not the
-     spacing. The block itself ends with plain air: no rule under the
-     properties, since the note's first line of prose is boundary
-     enough. Vertical measures in --tufte-line units so they track the
-     body size at breakpoints. */
+  /* Rows set as lines of one short list, not as form fields: a row is
+     one line of its own text at --tufte-properties-leading (1.65, so
+     16px text on a 26.4px pitch), and nothing is added between rows —
+     that one figure is the whole of the spacing. (The row height itself
+     is derived from it in the Metadata section below.) The block ends
+     with plain air: no rule under the properties, since the note's
+     first line of prose is boundary enough. The block's own padding
+     stays in --tufte-line units so it tracks the body size at
+     breakpoints. */
+  --tufte-properties-leading:       1.65;
+  /* Between the key column and the value column: the key column is as
+     wide as the note's longest key (Metadata section below), and this
+     is the grid gap after it. With the 8px each cell pads its text by,
+     the longest key and the values stand 2em of the 16px text apart —
+     two columns of one short list, set close, not a form's fixed
+     label column. A key longer than the cap is cut with an ellipsis. */
+  --tufte-properties-gutter:        16px;
+  --tufte-properties-key-max:       12em;
+  /* The block is set as a printed stock card — an inventory tag, a
+     library card: muted keys, values in plain ink, and a list (tags,
+     or any property with several values) as a run of items, each
+     closed by a period in the accent red, the way such a card prints
+     YDS. FT. LBS. The gap is what separates one list item from the
+     next (an em unit, of the value's own size); it is also the room
+     an item's remove button appears in when the item is hovered —
+     0.75em was the first setting, widened for the button. (Keys were tried in
+     letterspaced capitals too; beside lowercase values the contrast
+     was too sharp, and they are shown as typed again.) */
+  --tufte-properties-item-gap:      1.25em;
   --metadata-border-width:          0;
   --metadata-padding:               calc(var(--tufte-line) * 0.15) 0 calc(var(--tufte-line) * 0.25) 0;
-  --metadata-gap:                   0.25rem;
+  --metadata-gap:                   0;
 
   /* graph view — wire Obsidian's --graph-* hooks to the paper/ink
      world. Focus/highlight red comes through --text-accent /
@@ -1207,9 +1245,13 @@ body.theme-dark {
    inline title the new-item popover of Bases shows. That size is
    1.57em, the H2 step: about 30px at a 19px body, against 2.29em (43px)
    for an H1 and 2.6em (49px) for the page title. One knob,
-   --tufte-preview-title-size. (Ordinary previews: app.css hides the
-   inline title, so a note's name shows only if the note opens with its
-   own # H1, which keeps the H1 size.) The size sits on the wrapper and
+   --tufte-preview-title-size. An ordinary preview of a whole note
+   shows its name too: app.css hides the inline title in every hover
+   preview (`.hover-popover .inline-title { display: none }`, 0,2,0),
+   which left the window opening on a collapsed "Properties" line and
+   nothing to say whose they were; the display rule below brings the
+   name back at the same one size. (A note that opens with its own
+   # H1 then shows both, as its page does.) The size sits on the wrapper and
    the nested heading takes 1em of it: when a heading line does not
    parse to a heading, app.js writes it into the data-level wrapper as
    plain text, and that form must not drop to body size. */
@@ -1220,6 +1262,9 @@ body.theme-dark {
 .popover.hover-popover .inline-title[data-level] {   /* (0,4,0) over the 1em reset above */
   font-size: var(--tufte-preview-title-size);
   line-height: 1.1;
+}
+.popover.hover-popover .inline-title {
+  display: block;
 }
 .popover.hover-popover .inline-title[data-level] > :is(h1, h2, h3, h4, h5, h6) {
   font-size: 1em;
@@ -2348,6 +2393,44 @@ body.theme-dark {
   background: transparent;
   box-shadow: none;
 }
+/* …and under the pointer too. app.css rings every embedded block it
+   hovers (`.cm-embed-block:not(.cm-table-widget,.cm-lang-base):hover`,
+   0,5,0, which outranks the resting rule above): a 1px grey frame
+   with rounded corners, drawn around the wrapper and so standing
+   clear of the callout's own ground. A code block gets no such frame
+   in the editor, and a callout shares its ground and width, so it
+   should answer the pointer the same way: not at all. The edit
+   button (</>) that the hover also reveals is kept — it is the way
+   into the callout's source. The extra :not() lifts this to 0,6,0. */
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout:not(.cm-table-widget):hover {
+  box-shadow: none;
+  border-radius: 0;
+}
+
+/* The edit button (</>) sits on the callout's first line, not on the
+   wrapper's top corner. app.css pins the button's holder 4px from the
+   top of the widget, but the callout inside starts 0.8rem lower (its
+   editor margin, below) and a grounded one pads its text a further
+   0.65 × the body size, so the glyph straddled the top edge of the
+   ground, above the title. Here the holder starts where the first
+   line starts and is exactly as tall as that line (the callout's
+   0.88em type at the title's tight leading), with the button centred
+   in it: the glyph and the title share a centre line whatever the
+   sizes resolve to. Horizontal position unchanged. The :has() chain
+   is the grounded-callout selector used throughout this section.
+   --tufte-callout-edit-lift then raises the button a hair: centred
+   on the line box it sat visibly low against the title, whose
+   letters stand above the middle of their line ("a little bit
+   higher", by request). */
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout > .embed-actions {
+  --tufte-callout-edit-lift: 2px;
+  top: calc(0.8rem - var(--tufte-callout-edit-lift));
+  height: calc(var(--font-text-size) * 0.88 * var(--line-height-tight));
+  align-items: center;
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout:has(> .markdown-rendered > .callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"])) > .embed-actions {
+  top: calc(0.8rem + var(--font-text-size) * 0.65 - var(--tufte-callout-edit-lift));
+}
 
 /* Editing view: indented, smaller-font callouts with a red italic
    title. The title for [!sidenote] N callouts is the sidenote label
@@ -2767,6 +2850,41 @@ body {
 }
 
 /* ------------------------------------------------------------------
+   Checkboxes — every one in the app: task lists (Reading view and
+   editor), a checkbox property, Bases cells, dialogs.
+
+   A ticked box is the same box with a tick in it. Stock Obsidian
+   floods a checked box with the accent and reverses the tick out of
+   it in white — a solid red square per finished item, the heaviest
+   mark on a page of tasks. Here the box keeps the light border it had
+   when empty and stays unfilled; the tick alone is drawn, in the
+   accent red. One red mark where something is done, as on a form
+   ticked by hand.
+
+   The tokens cannot say this by themselves: app.css paints both the
+   fill and the border of a checked box from --checkbox-color, so
+   clearing that token would take the border with it. Hence element
+   rules — the same selectors as app.css's own (0,2,1 and 0,3,1), later
+   in the cascade — and the tick's colour through its own token,
+   --checkbox-marker-color, set on the box so its ::after picks it up.
+   :focus and :active are listed with :hover because app.css darkens
+   the border of any focused box, and the plain :checked rule here
+   would otherwise outrank that. Radio buttons share app.css's rules
+   and are deliberately left as they are.
+   ------------------------------------------------------------------ */
+input[type="checkbox"]:checked {
+  --checkbox-marker-color: var(--tufte-accent);
+  background-color: transparent;
+  border-color: var(--checkbox-border-color);
+}
+input[type="checkbox"]:checked:hover,
+input[type="checkbox"]:checked:focus,
+input[type="checkbox"]:checked:active {
+  background-color: transparent;
+  border-color: var(--checkbox-border-color-hover);
+}
+
+/* ------------------------------------------------------------------
    To-do / task lists — set apart from running prose: Gill Sans, a
    size down, with tighter leading and tighter spacing between items.
    Reading view gets the full treatment; Live Preview gets the face +
@@ -2993,9 +3111,12 @@ body {
   font-style: italic;
 }
 
-/* Filenames stay full ink (not the muted default) for scanability. */
+/* Filenames stay full ink (not the muted default) for scanability,
+   and so do folder names in the explorer: a folder is told from a file
+   by its chevron, which keeps the muted ink, not by a greyer title. */
 .workspace-leaf-content[data-type="search"] .nav-file-title,
-.workspace-leaf-content[data-type="file-explorer"] .nav-file-title {
+.workspace-leaf-content[data-type="file-explorer"] .nav-file-title,
+.workspace-leaf-content[data-type="file-explorer"] .nav-folder-title {
   color: var(--tufte-ink);
 }
 
@@ -3115,11 +3236,78 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   font-weight: var(--tufte-sans-weight);   /* inherits down to every pane row */
 }
 
-/* Frontmatter tag pills — colors already forward from --tag-* via
-   Obsidian's own --pill-* mapping; only the face needs setting,
-   scoped to the tags property so other list values are untouched. */
+/* Frontmatter tag pills — the face is set here, scoped to the tags
+   property so other list values are untouched. */
 .metadata-property-value[data-property-type="tags"] .multi-select-pill {
   font-family: var(--font-gill-sans);
+}
+
+/* In the Properties block a list is a run of plain items, each
+   closed by a red period — tags, and every property that holds
+   several values (a `genre`, `aliases`), alike. An item is ink at the
+   value's own size on no ground at all: no pill, no fill, no outline.
+   Its remove button is out of sight until the item is under the
+   pointer or has the keyboard focus, and then appears in the gap
+   after it (rule below); the context menu ("Remove from list") and
+   Backspace on a focused item remove it too.
+   The period is the accent red and is drawn, not typed: it is
+   generated content on the item's text, so it is neither stored nor
+   copied, and inline-block keeps a tag's hover underline off it.
+   Items stand --tufte-properties-item-gap apart — the width the
+   remove button needs — and a list that wraps keeps the row's pitch
+   (no extra gap between its lines).
+   Earlier the same day the tags were tried as filled chips, first at
+   the row's height and then on Material Design 3's 32dp measurements;
+   both were taken out again.
+   Tags in the note's text keep the coloured-text treatment above. The
+   selector carries four classes so that it outranks app.css's own
+   tags rule (0,3,0), which forwards --tag-* into the pill, and
+   .metadata-container keeps all of this out of Bases cells. */
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill {
+  --pill-color:            var(--tufte-ink);
+  --pill-color-hover:      var(--tufte-ink);
+  --pill-background:       transparent;
+  --pill-background-hover: transparent;
+  --pill-border-width:     0;
+  --pill-radius:           0;
+  --pill-padding-x:        0;
+  --pill-padding-y:        0;
+  --pill-weight:           var(--tufte-sans-weight);
+  --pill-color-remove:       var(--tufte-faint);
+  --pill-color-remove-hover: var(--tufte-ink);
+  line-height: inherit;
+}
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content::after {
+  content: ".";
+  display: inline-block;
+  color: var(--tufte-accent);
+}
+/* The remove button: Obsidian's own "x", so a click on it removes
+   the item exactly as before. It is lifted out of the line and laid
+   over the gap that follows its item — as wide as that gap, so the
+   list never moves when it appears and there is no dead strip
+   between the word and the button — and it is hidden (visibility,
+   which also keeps it from catching the pointer) until the item is
+   hovered or focused. Faint at rest, ink under the pointer; the red
+   stays with the period. A device with no hover never shows it and
+   removes through the context menu. */
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-remove-button {
+  position: absolute;
+  inset-inline-start: 100%;
+  top: 0;
+  height: 100%;
+  width: var(--tufte-properties-item-gap);
+  margin: 0;
+  justify-content: center;
+  visibility: hidden;
+}
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill:hover .multi-select-pill-remove-button,
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill:focus .multi-select-pill-remove-button {
+  visibility: visible;
+}
+.metadata-container .metadata-property .metadata-property-value .multi-select-container {
+  gap: 0 var(--tufte-properties-item-gap);
+  align-items: center;
 }
 
 /* Per-tag color assignment — opt-in curation. Copy a pair below,
@@ -3178,6 +3366,66 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   --background-modifier-form-field-hover: transparent;
 }
 
+/* Row height, from --tufte-properties-leading (token block at the
+   top). app.css builds a row out of --metadata-input-height — the key
+   input, the type icon, the value cell and the tag field all take it —
+   plus the inputs' own vertical padding; so the height is derived from
+   the text size and the leading, that padding is zeroed, and the value
+   text (which otherwise inherits the body's 1.55) takes the same
+   leading, so a value that wraps keeps the pitch. Declared on the
+   container, not on body: Bases cells share these input tokens and
+   must not follow. Phones keep app.css's taller touch rows — its
+   `.is-phone .metadata-container` rule outranks this one. */
+.metadata-container {
+  --metadata-input-height:  calc(var(--metadata-input-font-size) * var(--tufte-properties-leading));
+  --metadata-input-padding: 0 var(--size-4-2);
+  --metadata-divider-width: 0;   /* the divider is transparent in this theme, but its 1px still added to every row */
+}
+.metadata-container .metadata-property {
+  line-height: var(--tufte-properties-leading);
+}
+.metadata-container .metadata-property-icon {
+  padding-block: 0;
+}
+
+/* The two columns. app.css gives every key a fixed cell
+   (--metadata-label-width, 9em of the body size: 171px here), so a
+   note whose keys are short words leaves a wide empty band before its
+   values. Here the block is one grid and each row a subgrid of it:
+   the key column takes the width of the note's longest key, and the
+   values start one --tufte-properties-gutter after it. The key is an
+   <input>, which has no content width of its own, hence
+   field-sizing: content; the cap keeps one very long key from pushing
+   the values off, and the floor keeps an empty new key clickable.
+   Both features are recent (subgrid Chromium 117, field-sizing 123),
+   so the whole arrangement sits behind @supports and an older
+   installer keeps the stock fixed column. app.css's collapsed state
+   (`.is-collapsed .metadata-property { display: none }`, 0,3,0) still
+   outranks the row rule below. */
+@supports (field-sizing: content) and (grid-template-columns: subgrid) {
+  .metadata-container .metadata-properties {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    column-gap: var(--tufte-properties-gutter);
+  }
+  .metadata-container .metadata-property {
+    display: grid;
+    grid-template-columns: subgrid;
+    grid-column: 1 / -1;
+  }
+  .metadata-container .metadata-property-key {
+    width: auto;
+    min-width: 0;
+  }
+  .metadata-container input.metadata-property-key-input {
+    field-sizing: content;
+    flex-grow: 0;
+    width: auto;
+    min-width: 3em;
+    max-width: var(--tufte-properties-key-max);
+  }
+}
+
 /* Type icon — muted, not removed, in editing contexts: it's the only
    mouse affordance for changing a property's type. Scoped custom
    properties so only the icon inside a property row is touched. */
@@ -3199,6 +3447,28 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
    it (verified 1.12.4) — so the hover is a real element rule instead. */
 .metadata-property:hover input.metadata-property-key-input {
   color: var(--tufte-ink);
+}
+
+/* A date is set as plain figures, like every other value on the card:
+   no calendar glyph before it and no "Open daily note" link after it.
+   The glyph is Chromium's own picker button, which app.css parks at
+   the left edge of the input and makes room for with a wider start
+   padding; with the button gone that padding returns to the common
+   one, so a date starts on the same edge as the values around it. A
+   date is then edited by typing into its day, month and year; the
+   pop-up calendar has no button to open it from. Dates in Bases
+   tables are not touched. */
+.metadata-container .metadata-property-value input.metadata-input-text:is(.mod-date, .mod-datetime)::-webkit-calendar-picker-indicator {
+  display: none;
+}
+/* (Five classes: app.css sets the wider padding from
+   `body:not(.is-ios):not(.is-android) input[type=date]:not([disabled=true])`,
+   which is 0,4,2.) */
+.metadata-container .metadata-property .metadata-property-value input.metadata-input-text:is(.mod-date, .mod-datetime) {
+  padding-inline-start: var(--size-4-2);
+}
+.metadata-container .metadata-property-value:is([data-property-type="date"], [data-property-type="datetime"]) .clickable-icon {
+  display: none;
 }
 
 /* Values ride the sans knob, not the serif one — each sans site
@@ -3694,7 +3964,10 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
    keeps its own paper shade and drops to 95% of it: main-paper
    surfaces (command palette, autocomplete, modals, hover previews)
    frost at --tufte-glass; alt-paper chrome (menus, sidebars, tab
-   strip, status bar, titlebar, graph controls) at --tufte-glass-alt.
+   strip, status bar, titlebar, graph controls) at --tufte-glass-alt
+   — except, in light mode, the sidebars, tab strips, titlebar and
+   status bar, which take the main paper (see the frame block after
+   the body tokens below).
    The tonal step between page and chrome survives the frost, so
    elevation still reads — a menu stays a shade off the paper it
    floats over, in both schemes.
@@ -3790,6 +4063,46 @@ body.theme-dark {
   --menu-backdrop-filter:       var(--tufte-glass-blur);
   --prompt-backdrop-filter:     var(--tufte-glass-blur);
   --suggestion-backdrop-filter: var(--tufte-glass-blur);
+}
+
+/* Light mode: the window's frame on the main paper (requested
+   2026-11-27 in two steps, the sidebars and then the tab strip and
+   status bar). The side docks, the left ribbon, the mobile drawers,
+   every tab strip, the titlebar and the status bar take the page's
+   cream instead of the alt paper, so the window reads as one sheet.
+   Dark mode keeps its tonal step. What floats keeps the alt paper
+   (menus, the graph-controls card, the settings modal's nav column),
+   so elevation still reads there: --background-secondary itself is
+   re-pointed only inside the docks, and menus are appended to body,
+   outside them. The active tab, no longer set off by a fill, keeps
+   app.css's hairline outline (--tab-outline-color, the divider rule).
+
+   Tokens, not painters. The frame tokens app.css reads from body (the
+   titlebar pair, the tab strip, the status bar) are re-declared on
+   body; its .workspace-tabs.mod-top / .sidebar-toggle-button / ribbon
+   re-declarations chain through --titlebar-background[-focused], and
+   --sidebar-tab-container-background resolves from
+   --tab-container-background on body, so those follow. The ribbon and
+   drawer tokens resolve from --background-secondary on body, so they
+   are re-declared on the docks, with --background-secondary for
+   everything inside them. Main-paper GLASS, not opaque paper, so the
+   frame still follows the opacity slider: in an opaque window the
+   frosted cream over the cream body composites to exactly #fffff8.
+   The body rule has the glass block's specificity (0,1,1) and wins on
+   source order: keep it below that block. */
+body.theme-light {
+  --titlebar-background:         var(--tufte-glass);
+  --titlebar-background-focused: var(--tufte-glass);
+  --tab-container-background:    var(--tufte-glass);
+  --status-bar-background:       var(--tufte-glass);
+}
+body.theme-light .workspace-split.mod-sidedock,
+body.theme-light .workspace-ribbon,
+body.theme-light .workspace-drawer {
+  --background-secondary:      var(--tufte-glass);
+  --background-secondary-alt:  var(--tufte-glass);
+  --ribbon-background:         var(--tufte-glass);
+  --mobile-sidebar-background: var(--tufte-glass);
 }
 
 /* Surfaces app.css gives no blur token: frost via the property.
