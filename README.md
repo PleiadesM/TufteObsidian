@@ -93,6 +93,11 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 
 ## Changelog
 
+- **1.25.0** (2026-11-29)
+  - Callouts, code blocks and quotations at most 75% wide
+  - Their text shares the quotation's indent
+  - More air on the right of callouts and code
+  - Code language label moved to the corner
 - **1.24.1** (2026-11-29)
   - Looser rows in the Properties panel
   - Callouts start at the text edge, no indent

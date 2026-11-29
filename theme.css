@@ -1373,6 +1373,46 @@ body.theme-dark {
 .markdown-preview-view em     { font-style: italic; }
 
 /* ------------------------------------------------------------------
+   The set-off measure (2026-11-29). The blocks that stand apart from
+   the prose — quotations, epigraphs, code blocks and callouts — share
+   one text edge and one width:
+     - their TEXT starts on the 2.5rem set-off edge (--tufte-setoff-edge),
+       where a quotation, an equation and the editor's sidenote callout
+       already stand. A block with a ground (code, an ordinary callout)
+       starts its ground one inset (--tufte-setoff-air, the 0.65 × body
+       size both boxes pad by) to the left of that edge, so the words
+       line up and the ground frames them evenly;
+     - a ground is at most --tufte-setoff-measure of the text column
+       wide (75%), and a block without one is two insets narrower, so
+       every block's text ends on the same right edge too.
+   The measure is 1 (no cap) by default and 0.75 only inside a file
+   pane: hover previews, modals and print keep the full width, and so
+   do a pane too narrow for the marginalia (≤760px, Reading view) and
+   phones — see the responsive tail. Each max-width is written as
+   min(measure, room left after the indent), so a measure of 1 can
+   never push a block past the column.
+   Only top-level blocks take the edge and the cap: one nested in a
+   callout, a list item or a quotation (the :not(:is(…) *) arm) fills
+   its parent as before.
+   ------------------------------------------------------------------ */
+body {
+  --tufte-setoff-measure: 1;
+  --tufte-setoff-edge: 2.5rem;
+  --tufte-setoff-air: calc(var(--font-text-size) * 0.65);
+  /* The inset on the END side of a ground: one step of Obsidian's 4px
+     grid (--size-4-2, 8px) more than the rest. Wrapped lines stop at
+     the padding edge, so the right side reads tighter than the left,
+     where the text has a clean edge; the extra step evens the two by
+     eye. The groundless blocks subtract the same sum, so every block's
+     text still ends on one right edge. */
+  --tufte-setoff-air-end: calc(var(--tufte-setoff-air) + var(--size-4-2));
+}
+.markdown-reading-view,
+.markdown-source-view.mod-cm6 {
+  --tufte-setoff-measure: 0.75;
+}
+
+/* ------------------------------------------------------------------
    Blockquotes — Tufte style: no left bar, lightly indented,
    author attribution right-aligned via a trailing `— author` line
    that we detect as the last paragraph in cite contexts.
@@ -1383,6 +1423,11 @@ body.theme-dark {
   padding-left: 0;
   color: var(--tufte-ink);
   font-style: italic;
+}
+.markdown-preview-view blockquote:not(:is(.callout-content, li, blockquote) *) {
+  /* The set-off measure, groundless form. */
+  max-width: min(calc(100% * var(--tufte-setoff-measure) - var(--tufte-setoff-air) - var(--tufte-setoff-air-end)),
+                 calc(100% - var(--tufte-setoff-edge)));
 }
 .markdown-preview-view blockquote p {
   font-style: italic;
@@ -1646,10 +1691,12 @@ body.theme-dark {
      - 0.65em of the body — kept smaller than the page's body-size
        code, by request — at css4.pub's 1.5 line-height, no border, no
        corners, and the block wraps (css4.pub's pre-wrap);
-     - flush left in both views since 2026-11-29: the ground sets the
-       block off, as it does the callout. (Through 1.24.0 it stood on
-       the shared 2.5rem set-off edge in Reading view; quotes and math
-       still do, and so does printed code, whose ground is cleared);
+     - on the set-off measure in both views since 2026-11-29: the code
+       TEXT starts on the shared 2.5rem set-off edge and the ground is
+       at most 75% of the text column wide (see "The set-off measure"
+       above the Blockquotes section). (In 1.24.1 the ground ran flush
+       left and full width; through 1.24.0 the ground itself stood on
+       the 2.5rem edge in Reading view);
      - the language label — Tufte red italic et-book in the upper-right
        — with Obsidian's copy button appearing on hover to its left
        (stock behaviour, quiet dress); in Live Preview the flair,
@@ -1699,11 +1746,13 @@ body.theme-dark {
    insulation rule, which was written to outrank it. */
 .markdown-rendered pre {
   position: relative;
-  margin: 1.4rem 0;                       /* flush left: the ground is the set-off */
+  margin: 1.4rem 0;                       /* the left edge and the width cap come from
+                                             the set-off rule just below */
   padding: 2.2em 1em 1em;                 /* css4.pub's 1em of air on every side, now that
                                              there is a ground to inset from; the top band
                                              is 2.2em — the room the label and the copy
                                              button share */
+  padding-right: calc(1em + var(--size-4-2));   /* the end-side inset, as --tufte-setoff-air-end */
   font-family: var(--font-monospace-theme);
   font-size: 0.65em !important;           /* Tufte's code register */
   line-height: 1.5;                       /* css4.pub's */
@@ -1720,6 +1769,16 @@ body.theme-dark {
   overflow-wrap: anywhere;
   overflow: visible;
   -webkit-text-size-adjust: 100%;
+}
+/* The set-off measure, grounded form: the ground starts one inset left
+   of the 2.5rem edge, so the code text stands ON the edge. Top-level
+   blocks only. (0,2,1); print's own `.print .markdown-preview-view pre`
+   ties it and comes later, so paper keeps its 10mm margin. */
+.markdown-rendered pre:not(:is(.callout-content, li, blockquote) *) {
+  box-sizing: border-box;
+  margin-left: calc(var(--tufte-setoff-edge) - var(--tufte-setoff-air));
+  max-width: min(calc(100% * var(--tufte-setoff-measure)),
+                 calc(100% - var(--tufte-setoff-edge) + var(--tufte-setoff-air)));
 }
 .markdown-rendered pre > code {
   /* (0,1,2): over app.css's `code[class*="language-"]` (0,1,1), which
@@ -1800,16 +1859,21 @@ body.theme-dark {
    been. Both the variable and the ::before sit on the CODE element,
    the node Obsidian always classes (the pre carries the class too since
    1.13.x, the code in every build); the pre, `position: relative`, is
-   the containing block. Its em is 1.4× the code's: the 2.6em from the
-   right leaves the hover copy button its corner (stock: 6px in, ~32px
-   wide), and the 2.2em top band above is its room. The 0.35em top is
-   measured in that same 1.4em em — ≈6px, level with the copy button's
-   own 6px margin. */
+   the containing block. Its em is 1.4× the code's, and it sits 0.35em
+   of that em — ≈6px — from the top and from the right: the corner the
+   editor's flair holds, level with the copy button's own 6px margin
+   (2026-11-29; until then it stood 2.6em in from the right, leaving
+   the corner empty for the copy button). The label and the button now
+   share the corner: while the block is under the pointer the label
+   steps aside and Obsidian's copy button stands in its place, as the
+   editor's flair is both label and copy control. Where the button is
+   always shown (.is-mobile; app.css) the label keeps the old 2.6em so
+   the two never overlap. The 2.2em top band above is their room. */
 .markdown-rendered pre > code[class*="language-"]::before {
   content: var(--tufte-lang, "");
   position: absolute;
   top: 0.35em;
-  right: 2.6em;
+  right: 0.35em;
   color: var(--tufte-accent);
   font-family: var(--font-text-theme);
   font-style: italic;
@@ -1818,6 +1882,12 @@ body.theme-dark {
   letter-spacing: 0.01em;
   line-height: 1.2;
   pointer-events: none;
+}
+body:not(.is-mobile) .markdown-rendered pre:hover > code[class*="language-"]::before {
+  visibility: hidden;
+}
+.is-mobile .markdown-rendered pre > code[class*="language-"]::before {
+  right: 2.6em;
 }
 /* Obsidian's copy button — stock behaviour (shown while the block is
    hovered, top-right) in quiet dress: no ground, the muted ink, the
@@ -1922,10 +1992,9 @@ body.theme-dark {
    ground painted by Obsidian itself, which draws the line's own
    `HyperMD-codeblock-bg` layer from --code-background (the beige on
    light paper, transparent on dark; the fence lines carry
-   `-begin-bg` / `-end-bg` and read the same token). Flush left with
-   app.css's own 16px start padding — ≈1.3em at 12.35px, close enough to
-   css4.pub's 1em, and left alone so a list-nested fence keeps its list
-   indent. Face and size stay important as before: a CodeMirror surface
+   `-begin-bg` / `-end-bg` and read the same token). Its left edge,
+   inset and width come from the set-off rule below. Face and size stay
+   important as before: a CodeMirror surface
    the static harness cannot prove. */
 .markdown-source-view.mod-cm6 .cm-inline-code,
 .markdown-source-view.mod-cm6 .HyperMD-codeblock,
@@ -1936,6 +2005,27 @@ body.theme-dark {
   font-size: 0.65em !important;
   line-height: 1.5;
   color: var(--tufte-code-fg);
+}
+/* The set-off measure in the editor: each fence line starts one inset
+   left of the 2.5rem edge and pads its text by that inset (in place of
+   app.css's 16px), so the code stands ON the edge and the ground shares
+   both edges with a grounded callout's; it is capped at 75% of the text
+   column. The flair is positioned against the begin line, so the label
+   follows the ground's right edge. A fence nested in a list (app.css
+   gives those lines no padding; CodeMirror indents them with spacer
+   spans) takes the same ground and keeps its own indent inside it.
+   !important on the margin: app.css zeroes it with
+   `.markdown-source-view.mod-cm6 .cm-content > * { margin: … !important }`. */
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  margin-left: calc(var(--tufte-setoff-edge) - var(--tufte-setoff-air)) !important;
+  max-width: min(calc(100% * var(--tufte-setoff-measure)),
+                 calc(100% - var(--tufte-setoff-edge) + var(--tufte-setoff-air)));
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock:not(.HyperMD-list-line) {
+  padding-left: var(--tufte-setoff-air);
+}
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock {
+  padding-right: var(--tufte-setoff-air-end);
 }
 /* The top band, matching Reading view's: the begin line's own 1.5em
    line box plus 0.7em makes 2.2em. The end line needs nothing — its
@@ -2457,11 +2547,12 @@ body.theme-dark {
    0.65 × the body size (12.35px at 19px) on every side, the 1em of the
    block's 0.65em code type. --font-text-size, not em, because the
    editor sets callouts at 0.88em and the air must not shrink with them.
-   No indentation before a grounded callout (2026-11-29): its ground
-   starts at the text column's left edge, in Reading view as in the
-   editor, and the ground alone sets it off. (Through 1.24.0 it stood
-   on the shared 2.5rem set-off edge in Reading view.) Print keeps the
-   indent, since the ground is cleared there.
+   A grounded callout stands on the set-off measure (2026-11-29, see
+   the note above the Blockquotes section): its text starts on the
+   2.5rem edge, its ground one inset to the left of it, and the ground
+   is at most 75% of the text column wide. (In 1.24.1 the ground ran
+   flush left and full width.) Print keeps a plain 2.5rem indent, since
+   the ground is cleared there.
    The devices stay unboxed, since they are typography and not panels:
    epigraph (a bare quotation), banner (a picture), the figure family
    and the marginalia (sidenote, marginnote), which leave the column in
@@ -2469,22 +2560,39 @@ body.theme-dark {
 .callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"]) {
   background-color: var(--tufte-callout-bg);
   padding: calc(var(--font-text-size) * 0.65);
+  padding-right: var(--tufte-setoff-air-end);
   margin-left: 0;
+}
+/* Top-level only; (0,7,0), under print's (0,8,0) indent rule. */
+.callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"]):not(:is(.callout-content, li, blockquote) *) {
+  box-sizing: border-box;
+  margin-left: calc(var(--tufte-setoff-edge) - var(--tufte-setoff-air));
+  max-width: min(calc(100% * var(--tufte-setoff-measure)),
+                 calc(100% - var(--tufte-setoff-edge) + var(--tufte-setoff-air)));
 }
 
 /* One width for both boxes (2026-11-03, "the width of the callouts and
-   the code block should be the same"). In Reading view they match:
-   both start at the column's left edge (since 2026-11-29; on the
-   2.5rem set-off before) and run to its right edge. In the editor the code block runs the
-   full text column with no set-off (708px), while the callout widget
-   carries the 2.5rem left padding of the .cm-callout rule above
-   (660px). A grounded callout pulls back over that padding, so the two
-   boxes share both edges there too. Only the top-level callout moves:
-   nested ones are not children of the widget's .markdown-rendered.
-   The devices keep the indent. !important to outrank the widget's
-   `margin: 0.8rem 0 !important`. */
+   the code block should be the same"), now the set-off measure. In
+   Reading view the rules above give both the same left edge and cap.
+   In the editor the callout widget carries the 2.5rem left padding of
+   the .cm-callout rule above, so the callout's own box already starts
+   ON the set-off edge: a grounded one pulls back by one inset to put
+   its text there, and its cap is 75% of the COLUMN, which is the
+   widget's content box plus that padding. The groundless text callouts
+   (sidenote and marginnote, which stay in the column in the editor,
+   and the epigraph) are two insets narrower, like a quotation. Banner
+   and the figure family keep the full width. Only the top-level
+   callout moves: nested ones are not children of the widget's
+   .markdown-rendered. !important to outrank the widget's
+   `margin: 0.8rem 0 !important` and the epigraph's own max-width. */
 .markdown-source-view.mod-cm6 .cm-embed-block.cm-callout > .markdown-rendered > .callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"]) {
-  margin-left: -2.5rem !important;
+  margin-left: calc(-1 * var(--tufte-setoff-air)) !important;
+  max-width: min(calc((100% + var(--tufte-setoff-edge)) * var(--tufte-setoff-measure)),
+                 calc(100% + var(--tufte-setoff-air)));
+}
+.markdown-source-view.mod-cm6 .cm-embed-block.cm-callout > .markdown-rendered > .callout:is([data-callout="epigraph"], [data-callout="sidenote"], [data-callout="marginnote"]) {
+  max-width: min(calc((100% + var(--tufte-setoff-edge)) * var(--tufte-setoff-measure) - var(--tufte-setoff-air) - var(--tufte-setoff-air-end)),
+                 100%) !important;
 }
 
 /* epigraph: indented block, italic, with author attribution muted */
@@ -2493,11 +2601,14 @@ body.theme-dark {
   background-color: transparent !important;
   border: none !important;
   border-radius: 0 !important;
-  margin: 2rem 2.5rem 2.5rem 2.5rem !important;
+  margin: 2rem 0 2.5rem 2.5rem !important;
   padding: 0 !important;
   font-style: italic !important;
   color: var(--tufte-ink) !important;
-  max-width: 100% !important;
+  /* The set-off measure, groundless form (the right margin it replaces
+     was 2.5rem). */
+  max-width: min(calc(100% * var(--tufte-setoff-measure) - var(--tufte-setoff-air) - var(--tufte-setoff-air-end)),
+                 calc(100% - var(--tufte-setoff-edge))) !important;
   box-sizing: border-box !important;
 }
 
@@ -4302,6 +4413,10 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
   .markdown-reading-view .markdown-preview-view .callout[data-callout="banner"] {
     margin-right: 0;
   }
+  /* …and the set-off blocks run to the column's right edge again. */
+  .markdown-reading-view .markdown-preview-view {
+    --tufte-setoff-measure: 1;
+  }
 }
 
 /* Phone breakpoint — typography and page geometry only. Sidenote and
@@ -4323,6 +4438,12 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
   }
   .markdown-reading-view .markdown-preview-view .markdown-preview-sizer {
     max-width: 100%;
+  }
+
+  /* No 75% cap on the set-off blocks at phone width, in either view. */
+  .markdown-reading-view,
+  .markdown-source-view.mod-cm6 {
+    --tufte-setoff-measure: 1;
   }
 
   /* Live Preview: same — no marginalia gutter. */
