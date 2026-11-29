@@ -1148,9 +1148,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <p class="tufte-changelog" lang="zh-Hans"><mark class="tufte-changelog-mark"><a class="internal-link" href="#change-log">更新日志</a></mark>——每次发布带来了什么，见本页末尾。</p>
 
-<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments, rendered backlinks, a two-panel workspace, and pins and icons for the file explorer — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
+<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments, rendered backlinks, a two-panel workspace, pins and icons for the file explorer, and a progress bar for properties — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
 
-<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰、渲染的反向链接、双面板工作区，以及文件列表的置顶与图标——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
+<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰、渲染的反向链接、双面板工作区、文件列表的置顶与图标，以及属性的进度条——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
 
 <p lang="en">Manual installation still works: put <code>theme.css</code> and <code>manifest.json</code> from a theme release into <code>YourVault/.obsidian/themes/Tufte/</code>, and <code>main.js</code>, <code>manifest.json</code> and <code>styles.css</code> from a Suite release into <code>YourVault/.obsidian/plugins/tufte-suite/</code>. Requirements: Obsidian 1.4.0 or newer (Bases styling targets 1.9+); no fonts to install and no network access — ET Book and Cabin are embedded in the stylesheet.</p>
 
@@ -1158,9 +1158,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <h3 id="how-to-set-up"><span lang="en">How to set up</span><span lang="zh-Hans">如何设置</span></h3>
 
-<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, six modules<sup class="tufte-sidenote-ref" data-ref="1">1</sup>. Each does one job:</p>
+<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, seven modules<sup class="tufte-sidenote-ref" data-ref="1">1</sup>. Each does one job:</p>
 
-<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含六个模块<sup class="tufte-sidenote-ref" data-ref="1">1</sup>。各司其职：</p>
+<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含七个模块<sup class="tufte-sidenote-ref" data-ref="1">1</sup>。各司其职：</p>
 
 <div class="callout" data-callout="sidenote" data-label="1"><div class="callout-title"><div class="callout-title-inner">1</div></div><div class="callout-content"><p><span lang="en">The theme lives at <code>.obsidian/themes/Tufte/</code>, the Suite at <code>.obsidian/plugins/tufte-suite/</code>. ET Book and Cabin are embedded in the stylesheet, so nothing is fetched from the network.</span><span lang="zh-Hans">主题位于 <code>.obsidian/themes/Tufte/</code>，Suite 位于 <code>.obsidian/plugins/tufte-suite/</code>。ET Book 与 Cabin 已内嵌于样式表，不从网络获取任何字体。</span></p></div></div>
 
@@ -1172,6 +1172,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Tufte Backlinks</strong> — renders Linked/Unlinked mention snippets as formatted Markdown: headings at body size, the backlink reference itself bold, underlined and accent red.</li>
 <li><strong>Roam Research Sidebar Mode</strong> — off by default: a main panel and one sidebar panel after Roam Research, with stacked tabs as flat bars.</li>
 <li><strong>Explorer Pins and Icons</strong> — pins files and folders to the top of their folder in the file explorer, and gives any item an icon and a color.</li>
+<li><strong>Progress Property</strong> — adds a Progress property type: a number from 0 to 100 drawn as a bar with a dot at each milestone, set by dragging in the Properties panel and in Bases tables.</li>
 </ul>
 
 <ul lang="zh-Hans">
@@ -1182,6 +1183,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Tufte Backlinks</strong>——把「链接提及／未链接提及」的片段渲染为排好版的 Markdown：标题落回正文字号，反链引用本身加粗、加下划线并作红色。</li>
 <li><strong>Roam Research Sidebar Mode</strong>——默认关闭：仿照 Roam Research 的主面板加一个侧边面板，堆叠的标签页呈扁平横条。</li>
 <li><strong>Explorer Pins and Icons</strong>——在文件列表中把文件与文件夹置顶于所在文件夹，并为任一项设定图标与颜色。</li>
+<li><strong>Progress Property</strong>——新增 Progress（进度）属性类型：把 0 到 100 的数值画成一条进度条，每个里程碑处一个圆点，在属性面板与 Bases 表格中拖动即可设定。</li>
 </ul>
 
 <p lang="en">There is nothing to configure: every style below is plain Markdown the moment the theme and plugin are on. What <em>is</em> worth setting up is speed. Each style has a command in the palette (<code>⌘P</code>), and every command can carry a hotkey; the table shows the bindings used in the theme's development vault — mnemonic first letters, <code>⌥</code> for inserting, <code>⌃⌥</code> for revising. To bind them, open <strong>Settings → Hotkeys</strong> and search <em>tufte</em>.</p>
@@ -1341,9 +1343,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <h3 id="bases"><span lang="en">Bases, the Tufte way</span><span lang="zh-Hans">Tufte 式 Bases</span></h3>
 
-<p lang="en">Obsidian's <strong>Bases</strong> (<code>.base</code> files, and <code>```base</code> fences embedded in a note) read as the same Beautiful-Evidence specimen: Gill Sans, no boxed panel behind the grid, no vertical rules, a single hairline under the header row. The table register is the prose table's: cells at 0.78 × the body size, so a Bases table and a Markdown table read as the same object; header labels in full ink above the hairline; numbers right-aligned in lining, tabular figures; and list-type properties written out as words separated by commas rather than capsule pills. Links sit quiet — a column of underlined titles is grid noise — resting as plain ink and taking their underline and their red only on hover. Row hover is the theme's usual faint ink wash; the active cell's focus ring, the column-resize handle, and toolbar buttons all pick up Tufte red only when they mean something. This applies identically to a full-tab base, a base embedded in a note, and a hover-popover preview.</p>
+<p lang="en">Obsidian's <strong>Bases</strong> (<code>.base</code> files, and <code>```base</code> fences embedded in a note) read as the same Beautiful-Evidence specimen: Gill Sans, no boxed panel behind the grid, no vertical rules, a single hairline under the header row. The table register is the prose table's: cells at 0.78 × the body size, so a Bases table and a Markdown table read as the same object; header labels in full ink above the hairline; numbers right-aligned in lining, tabular figures; and list-type properties written out as plain words separated by spaces rather than capsule pills. Links sit quiet — a column of underlined titles is grid noise — resting as plain ink and taking their underline and their red only on hover. Row hover is the theme's usual faint ink wash; the active cell's focus ring, the column-resize handle, and toolbar buttons all pick up Tufte red only when they mean something. This applies identically to a full-tab base, a base embedded in a note, and a hover-popover preview.</p>
 
-<p lang="zh-Hans">Obsidian 的 <strong>Bases</strong>（<code>.base</code> 文件，以及内嵌于笔记的 <code>```base</code> 代码块）呈现为同一种《Beautiful Evidence》样张：Gill Sans、网格背后没有面板底色、没有竖线、表头下仅一条细线。表格字号沿用正文表格的规格：单元格为正文的 0.78 倍，Bases 表格与 Markdown 表格读起来是同一种东西；表头以正墨立于细线之上；数字以等高等宽的表格数字右对齐；列表型属性以逗号相连的纯文字呈现，而非一粒粒胶囊。链接平时静默——一整列带下划线的标题只是网格噪音——安坐为纯墨色，只在悬停时才现出下划线与红色。行悬停是主题惯用的淡墨晕染；活动单元格的聚焦环、列宽拖柄与工具栏按钮，只有在真正需要表意之处才出现 Tufte 红。整页视图、内嵌视图与悬停预览三者一致。</p>
+<p lang="zh-Hans">Obsidian 的 <strong>Bases</strong>（<code>.base</code> 文件，以及内嵌于笔记的 <code>```base</code> 代码块）呈现为同一种《Beautiful Evidence》样张：Gill Sans、网格背后没有面板底色、没有竖线、表头下仅一条细线。表格字号沿用正文表格的规格：单元格为正文的 0.78 倍，Bases 表格与 Markdown 表格读起来是同一种东西；表头以正墨立于细线之上；数字以等高等宽的表格数字右对齐；列表型属性以空格分隔的纯文字呈现，而非一粒粒胶囊。链接平时静默——一整列带下划线的标题只是网格噪音——安坐为纯墨色，只在悬停时才现出下划线与红色。行悬停是主题惯用的淡墨晕染；活动单元格的聚焦环、列宽拖柄与工具栏按钮，只有在真正需要表意之处才出现 Tufte 红。整页视图、内嵌视图与悬停预览三者一致。</p>
 
 <p lang="en">Switch a base to <strong>Cards view</strong> and it becomes a bookshelf, in the manner of Tufte's own site showing his books: covers stand on a common shelf line — a landscape cover drops to the same baseline as its portrait neighbours — and each caption sets as a small centered title page, the title in italic serif, the data lines in small muted Gill Sans, and the repeating property labels hidden entirely (a shelf that says <em>Author</em> under every cover is administrative debris). There is no card chrome at all; the paper is the card. Hovering a cover reddens its title — the same pointer meaning red carries everywhere else.</p>
 
@@ -1619,6 +1621,12 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4><span lang="en">Tufte (theme)</span><span lang="zh-Hans">Tufte（主题）</span></h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.24.0</strong> (2026-11-28)<ul>
+<li>Bases tables: list values as plain words, no commas</li>
+<li>A list item's remove button appears on hover</li>
+<li>Bases table dates without the calendar icon</li>
+<li>Tighter Bases table rows, sized from the text</li>
+<li>Pair with Tufte Suite 1.5.0</li></ul></li>
 <li><strong>1.23.0</strong> (2026-11-28)<ul>
 <li>Light mode: the whole frame takes the page's paper</li>
 <li>Folder names in full ink in the file explorer</li>
@@ -1676,6 +1684,12 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.24.0</strong>（2026-11-28）<ul>
+<li>Bases 表格：列表值以空格分隔，不加逗号</li>
+<li>列表项的删除按钮仅在悬停时出现</li>
+<li>Bases 表格中的日期去掉日历图标</li>
+<li>Bases 表格行高收紧，随字号而定</li>
+<li>请与 Tufte Suite 1.5.0 搭配</li></ul></li>
 <li><strong>1.23.0</strong>（2026-11-28）<ul>
 <li>浅色模式下整个外框取页面的纸色</li>
 <li>文件列表中的文件夹名称改用全墨色</li>
@@ -1735,6 +1749,14 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4>Tufte Suite</h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.5.0</strong> (2026-11-28)<ul>
+<li>Add Progress Property, on by default</li>
+<li>Set a property's type to Progress for a bar</li>
+<li>Drag the bar, or use the arrow keys</li>
+<li>A dot at each milestone; red at 100%</li>
+<li>In the Properties panel and in Bases tables</li>
+<li>Read-only in Bases cards, lists and boards</li>
+<li>Pair with theme Tufte 1.24.0</li></ul></li>
 <li><strong>1.4.1</strong> (2026-11-28)<ul>
 <li>No double icons or pins beside File Explorer++ and Iconize</li>
 <li>The import says which of the two is still on</li></ul></li>
@@ -1772,6 +1794,14 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.5.0</strong>（2026-11-28）<ul>
+<li>新增 Progress Property，默认开启</li>
+<li>把属性类型设为 Progress，即显示为进度条</li>
+<li>拖动进度条，或用方向键调整</li>
+<li>每个里程碑一个圆点；满 100% 时变红</li>
+<li>可用于属性面板与 Bases 表格</li>
+<li>在 Bases 卡片、列表与看板中只读显示</li>
+<li>请与主题 Tufte 1.24.0 搭配</li></ul></li>
 <li><strong>1.4.1</strong>（2026-11-28）<ul>
 <li>与 File Explorer++、Iconize 并用时不再重复显示图标与置顶</li>
 <li>导入结果注明两者中哪一个仍在启用</li></ul></li>

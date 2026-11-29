@@ -3457,7 +3457,8 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
    one, so a date starts on the same edge as the values around it. A
    date is then edited by typing into its day, month and year; the
    pop-up calendar has no button to open it from. Dates in Bases
-   tables are not touched. */
+   tables get the same treatment from their own rules, in the Bases
+   section. */
 .metadata-container .metadata-property-value input.metadata-input-text:is(.mod-date, .mod-datetime)::-webkit-calendar-picker-indicator {
   display: none;
 }
@@ -3594,10 +3595,19 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
      token directly. */
   --bases-table-font-size: calc(var(--font-text-size) * 0.78);
 
-  /* Row height sized to that register plus the prose table's 0.45em
-     vertical pads (16.4 × 1.2 + 14.7 ≈ 34.4) with a little of Tufte's
-     generosity — data gets leading too. */
-  --bases-table-row-height: 36px;
+  /* Row pitch as a multiple of the table's own text size — the one
+     number to turn for tighter or looser rows. 2.25 gives 33.3px rows
+     at the default 19px body (14.82px cells); the earlier fixed 36px
+     was 2.43. This is the "Short" row: the app multiplies it by 2, 4
+     and 8 for Medium, Tall and Extra tall, and the header row and
+     group headings take the same height.
+     The app reads the height in JavaScript as a bare pixel number
+     (a calc() falls back to its 30px, "2.25em" would be read as
+     2.25px), so the token is registered as a <length> by the
+     @property rule after this block: the computed value the app sees
+     is then the resolved pixel figure. */
+  --tufte-bases-row-leading: 2.25;
+  --bases-table-row-height: calc(var(--bases-table-font-size) * var(--tufte-bases-row-leading));
 
   /* Column heads are ink at the sans series weight, like the rest of
      the specimen — the app's --text-muted head reads as a different,
@@ -3672,6 +3682,17 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   --bases-cards-background: transparent;   /* the paper is the card */
 }
 
+/* Registration for the row height set above: as a <length>, its
+   computed value is a pixel figure wherever it is read, which is what
+   the app's row virtualizer needs (see the comment at the token). The
+   initial value is app.css's own default; the app's inline per-table
+   values ("72px" for a Medium row) are lengths and pass unchanged. */
+@property --bases-table-row-height {
+  syntax: "<length>";
+  inherits: true;
+  initial-value: 30px;
+}
+
 /* The embed-border zero above never reaches the table layout: app.css
    re-arms the token ON the consuming element itself —
    `.bases-view[data-view-type="table"]` redeclares
@@ -3735,13 +3756,16 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   background: transparent;
 }
 
-/* List values (genre, keywords…) — the specimen table writes words,
-   not capsules: no fill, no border, ink like every other cell, a
-   comma between items. The pills stay clickable; they just stop
-   dressing up as buttons. (max-width: the app reserves remove-✕
-   slack via calc(100% − 14px), which turns circular on an unpadded
-   pill and clips single words — the cell's own overflow already
-   handles long values.) */
+/* List values (genre, keywords, tags…) — the specimen table writes
+   words, not capsules: no fill, no border, ink like every other cell.
+   The pills stay clickable; they just stop dressing up as buttons.
+   (max-width: the app reserves remove-✕ slack via calc(100% − 14px),
+   which turns circular on an unpadded pill and clips single words —
+   the cell's own overflow already handles long values.)
+   Items are separated by space alone — no comma — and stand
+   --tufte-properties-item-gap apart, the same measure as a list in
+   the Properties panel: wide enough that two items never read as one
+   phrase, and the room an item's remove button appears in. */
 .bases-td .multi-select-pill {
   background: transparent;
   border: none;
@@ -3749,9 +3773,52 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   padding: 0;
   color: inherit;
   max-width: none;
+  --pill-color-remove:       var(--tufte-faint);
+  --pill-color-remove-hover: var(--tufte-ink);
 }
-.bases-td .multi-select-pill:not(:last-child) .multi-select-pill-content::after {
-  content: ",";
+.bases-td .multi-select-container {
+  gap: 0 var(--tufte-properties-item-gap);
+}
+/* The remove button, as in the Properties panel: Obsidian's own "x",
+   lifted out of the line and laid over the gap that follows its item
+   (so the row never moves when it appears), hidden — visibility, which
+   also keeps it from catching the pointer — until that one item is
+   hovered or has the keyboard focus. A column of words each trailing
+   an "x" is a column of buttons; the context menu and Backspace on a
+   focused item still remove it where there is no hover. */
+.bases-td .multi-select-pill-remove-button {
+  position: absolute;
+  inset-inline-start: 100%;
+  top: 0;
+  height: 100%;
+  width: var(--tufte-properties-item-gap);
+  margin: 0;
+  justify-content: center;
+  visibility: hidden;
+}
+.bases-td .multi-select-pill:hover .multi-select-pill-remove-button,
+.bases-td .multi-select-pill:focus .multi-select-pill-remove-button {
+  visibility: visible;
+}
+
+/* Dates — plain figures, as in the Properties panel: no calendar glyph
+   before the date. The glyph is Chromium's own picker button, which
+   app.css parks at the left edge of the input and makes room for with
+   a 24px start padding; with the button gone the padding returns to
+   the 12px every other cell starts on, so an editable date lines up
+   with the values above and below it and with a read-only date
+   (file.mtime), which never had a glyph. A date is then edited by
+   typing into its day, month and year. The "Open daily note" link
+   after the date is left alone: app.css already shows it only while
+   the cell is hovered or focused.
+   (Five classes on the padding rule: app.css sets the wider padding
+   from `body:not(.is-ios):not(.is-android) input[type=date]:not([disabled=true])`,
+   which is 0,4,2.) */
+.bases-td input:is([type="date"], [type="datetime-local"])::-webkit-calendar-picker-indicator {
+  display: none;
+}
+.bases-view .bases-table-container .bases-td .bases-table-cell input.metadata-input:is([type="date"], [type="datetime-local"]) {
+  padding-inline-start: var(--size-4-3);
 }
 
 /* Group headings — the family half of the token pair above. Applies

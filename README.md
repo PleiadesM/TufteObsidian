@@ -47,7 +47,7 @@ If you drag the image into the pane, a modal will pop up and ask you for more de
 
 ## The companion plugin — Tufte Suite
 
-The theme stands alone, but one plugin completes the Tufte writing system: **[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**. It carries six modules, each switchable on its own in Settings → Tufte Suite:
+The theme stands alone, but one plugin completes the Tufte writing system: **[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**. It carries seven modules, each switchable on its own in Settings → Tufte Suite:
 
 | Module | What it does |
 |---|---|
@@ -57,9 +57,10 @@ The theme stands alone, but one plugin completes the Tufte writing system: **[Tu
 | **Tufte Backlinks** | Renders Linked/Unlinked mention snippets as formatted Markdown — headings at body size, the backlink reference itself bold, underlined and accent red. |
 | **Roam Research Sidebar Mode** | Off by default. A main panel and one sidebar panel after Roam Research, with stacked tabs as flat bars. |
 | **Explorer Pins and Icons** | Pin files and folders to the top of their folder in the file explorer, and give any item an icon and a color. |
+| **Progress Property** | A Progress property type: a number from 0 to 100 drawn as a bar, with a dot at each milestone, set by dragging in the Properties panel and in Bases tables. |
 
 > **The first four used to be four separate plugins, and are now archived.**
-> They shipped individually until August 2026 (Tufte Sidenotes 1.7.0, Tufte Figures 1.7.2, Tufte Inline 1.2.0, Tufte Backlinks 1.0.1); four installs, four update prompts, four sets of settings for what is one writing system. Tufte Suite 1.0.0 supersedes all four, and **all future plugin work happens there** — the standalone repositories and the frozen copies in [`plugins/`](plugins) receive no further updates. The other two modules were written for the Suite and were never separate plugins.
+> They shipped individually until August 2026 (Tufte Sidenotes 1.7.0, Tufte Figures 1.7.2, Tufte Inline 1.2.0, Tufte Backlinks 1.0.1); four installs, four update prompts, four sets of settings for what is one writing system. Tufte Suite 1.0.0 supersedes all four, and **all future plugin work happens there** — the standalone repositories and the frozen copies in [`plugins/`](plugins) receive no further updates. The other three modules were written for the Suite and were never separate plugins.
 >
 > Nothing is lost in the move: the Suite embeds each plugin's code byte-for-byte as a module, so behavior is unchanged, and turning a module off leaves you exactly where the standalone plugin was uninstalled. **If you already run the four, disable them before enabling the Suite** — otherwise everything renders twice. The Suite imports their settings and image-quilt store on first load, and keeps the old command ids so bound hotkeys keep working.
 
@@ -92,6 +93,12 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 
 ## Changelog
 
+- **1.24.0** (2026-11-28)
+  - Bases tables: list values as plain words, no commas
+  - A list item's remove button appears on hover
+  - Bases table dates without the calendar icon
+  - Tighter Bases table rows, sized from the text
+  - Pair with Tufte Suite 1.5.0
 - **1.23.0** (2026-11-28)
   - Light mode: the whole frame takes the page's paper
   - Folder names in full ink in the file explorer
