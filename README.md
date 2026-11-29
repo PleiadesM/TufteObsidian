@@ -93,6 +93,10 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 
 ## Changelog
 
+- **1.24.1** (2026-11-29)
+  - Looser rows in the Properties panel
+  - Callouts start at the text edge, no indent
+  - Code blocks likewise in Reading view
 - **1.24.0** (2026-11-28)
   - Bases tables: list values as plain words, no commas
   - A list item's remove button appears on hover

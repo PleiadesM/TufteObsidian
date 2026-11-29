@@ -925,15 +925,15 @@ body.theme-dark {
   --metadata-divider-color-hover:   transparent;
   --metadata-divider-color-focus:   transparent;
   /* Rows set as lines of one short list, not as form fields: a row is
-     one line of its own text at --tufte-properties-leading (1.65, so
-     16px text on a 26.4px pitch), and nothing is added between rows —
+     one line of its own text at --tufte-properties-leading (1.75, so
+     16px text on a 28px pitch; 1.65 through 1.24.0), and nothing is added between rows —
      that one figure is the whole of the spacing. (The row height itself
      is derived from it in the Metadata section below.) The block ends
      with plain air: no rule under the properties, since the note's
      first line of prose is boundary enough. The block's own padding
      stays in --tufte-line units so it tracks the body size at
      breakpoints. */
-  --tufte-properties-leading:       1.65;
+  --tufte-properties-leading:       1.75;
   /* Between the key column and the value column: the key column is as
      wide as the note's longest key (Metadata section below), and this
      is the grid gap after it. With the 8px each cell pads its text by,
@@ -1646,9 +1646,10 @@ body.theme-dark {
      - 0.65em of the body — kept smaller than the page's body-size
        code, by request — at css4.pub's 1.5 line-height, no border, no
        corners, and the block wraps (css4.pub's pre-wrap);
-     - this theme's shared 2.5rem set-off edge (quotes, code, callouts,
-       math) in Reading view; flush left in the editor, where the
-       cursor expects it;
+     - flush left in both views since 2026-11-29: the ground sets the
+       block off, as it does the callout. (Through 1.24.0 it stood on
+       the shared 2.5rem set-off edge in Reading view; quotes and math
+       still do, and so does printed code, whose ground is cleared);
      - the language label — Tufte red italic et-book in the upper-right
        — with Obsidian's copy button appearing on hover to its left
        (stock behaviour, quiet dress); in Live Preview the flair,
@@ -1698,7 +1699,7 @@ body.theme-dark {
    insulation rule, which was written to outrank it. */
 .markdown-rendered pre {
   position: relative;
-  margin: 1.4rem 0 1.4rem 2.5rem;         /* the shared set-off edge */
+  margin: 1.4rem 0;                       /* flush left: the ground is the set-off */
   padding: 2.2em 1em 1em;                 /* css4.pub's 1em of air on every side, now that
                                              there is a ground to inset from; the top band
                                              is 2.2em — the room the label and the copy
@@ -2454,10 +2455,13 @@ body.theme-dark {
    part if wanted. None in print: the print palette clears both. The
    air is the code block's too:
    0.65 × the body size (12.35px at 19px) on every side, the 1em of the
-   block's 0.65em code type. The shared 2.5rem set-off edge places the
-   ground's left edge where the code block's starts. --font-text-size,
-   not em, because the editor sets callouts at 0.88em and the air must
-   not shrink with them.
+   block's 0.65em code type. --font-text-size, not em, because the
+   editor sets callouts at 0.88em and the air must not shrink with them.
+   No indentation before a grounded callout (2026-11-29): its ground
+   starts at the text column's left edge, in Reading view as in the
+   editor, and the ground alone sets it off. (Through 1.24.0 it stood
+   on the shared 2.5rem set-off edge in Reading view.) Print keeps the
+   indent, since the ground is cleared there.
    The devices stay unboxed, since they are typography and not panels:
    epigraph (a bare quotation), banner (a picture), the figure family
    and the marginalia (sidenote, marginnote), which leave the column in
@@ -2465,12 +2469,13 @@ body.theme-dark {
 .callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"]) {
   background-color: var(--tufte-callout-bg);
   padding: calc(var(--font-text-size) * 0.65);
+  margin-left: 0;
 }
 
 /* One width for both boxes (2026-11-03, "the width of the callouts and
-   the code block should be the same"). In Reading view they already
-   match: both sit on the 2.5rem set-off and run to the column's right
-   edge (490px at a 19px body). In the editor the code block runs the
+   the code block should be the same"). In Reading view they match:
+   both start at the column's left edge (since 2026-11-29; on the
+   2.5rem set-off before) and run to its right edge. In the editor the code block runs the
    full text column with no set-off (708px), while the callout widget
    carries the 2.5rem left padding of the .cm-callout rule above
    (660px). A grounded callout pulls back over that padding, so the two
@@ -4529,9 +4534,11 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
   }
   /* Callouts follow the code block onto paper: the §1 palette clears
      both grounds (--tufte-code-bg, --tufte-callout-bg), and with nothing
-     left to inset from, the screen's air goes too. */
+     left to inset from, the screen's air goes too. With no ground, the
+     2.5rem set-off the screen dropped is what marks the callout. */
   .print .markdown-preview-view .callout:not([data-callout="epigraph"]):not([data-callout="banner"]):not([data-callout^="figure"]):not([data-callout="sidenote"]):not([data-callout="marginnote"]) {
     padding: 0;
+    margin-left: 2.5rem;
   }
   .print .markdown-preview-view pre,
   .print .markdown-preview-view pre code {
