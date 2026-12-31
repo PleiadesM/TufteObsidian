@@ -13,7 +13,8 @@
    deliberately NOT surfaced here: their GUI lives in the Tufte
    Suite's "Typefaces (Tufte theme)" settings section, which writes
    the same --tufte-* knobs as inline body styles — see the Typeface
-   knobs section below.) */
+   knobs section below. The table borders are switched on in the
+   Suite too, under "Tables (Tufte theme)".) */
 /* @settings
 name: Tufte
 id: tufte
@@ -445,6 +446,8 @@ body {
                                       4.67:1 on --tufte-bg-alt (the tab strip). Both
                                       must stay ≥ 4.5:1 (WCAG AA). */
   --tufte-rule:         #cccccc;
+  --tufte-table-line:   #dccfa6;   /* table borders: ochre, 1.5:1 on the paper */
+  --tufte-table-band:   var(--tufte-code-bg);
   --tufte-accent:       #a00000;   /* Tufte red — a Shinshu warm (#CB4042) was tried and
                                       rolled back the same day, 2026-08-04 */
   --tufte-link:         #1a1a1a;
@@ -523,6 +526,8 @@ body {
   --tufte-faint:        #908b7a;   /* 5.36:1 on --tufte-bg, 5.00:1 on --tufte-bg-alt —
                                       see the light-mode note */
   --tufte-rule:         #3a3a36;
+  --tufte-table-line:   #4b4534;
+  --tufte-table-band:   var(--tufte-code-bg);
   --tufte-accent:       #d97474;   /* lifted Tufte red */
   --tufte-link:         #e8e6d9;
   --tufte-unresolved:   #877F6C;   /* the same stone reads on both papers (4.6:1 on
@@ -664,10 +669,16 @@ body.theme-dark {
   --line-height-normal:    1.55;
   --line-height-tight:     1.35;
   /* One line of body text — the vertical-rhythm unit used below for
-     paragraph spacing (one line) and the lead-in before H1 (three
-     lines) and H2 (one line). Derived from the body size so it tracks
-     the text on every breakpoint. */
+     paragraph spacing (one line) and the space around headings. Derived
+     from the body size so it tracks the text on every breakpoint. */
   --tufte-line:            calc(var(--font-text-size) * var(--line-height-normal));
+  /* Space above a heading, in lines of body text, for Reading view and
+     Live Preview alike; -h3 serves H3, H4 and H6. Below every heading:
+     one line. Plain numbers, so the print palette's 5mm line re-times
+     them. */
+  --tufte-above-h1:        3;
+  --tufte-above-h2:        2;
+  --tufte-above-h3:        1.5;
   /* Obsidian's app.css spaces paragraphs (and lists/tables) with
      `margin-block: var(--p-spacing)` and headings-after-content with
      `margin-top: var(--heading-spacing)`, both at higher specificity
@@ -1036,46 +1047,69 @@ body.theme-dark {
 }
 
 /* ------------------------------------------------------------------
-   Reading layout — a text column + a marginalia gutter, proportioned
-   ≈ 7 : 3 (main : side). Sized relative to the PANE, not the window:
-   `.markdown-reading-view` is made a named query container (`tufte-pane`)
-   and the gutter is `30cqi` (30% of the pane). Earlier this used `vw`
-   (viewport), so opening the sidebars — which narrows the pane but not
-   the window — crushed the text into a sliver. `cqi` tracks the pane,
-   and the sidenote plugin's marginalia collapse on the same container.
-   The gutter reclaim at ≤760px lives in the responsive tail at the end
-   of this file, together with every other breakpoint rule.
+   Page layout — one page for both modes. Reading view sets a text
+   column and a marginalia column; Live Preview sets a single column.
+   Both start on the same left edge, so the text does not move sideways
+   when the mode changes.
+
+   The proportions are Tufte CSS's: a 12.5% left margin on a page of at
+   most 1400px (87.5rem at 16px), centred beyond that. With M for the
+   main column:
+       page edge     max(12.5% of the pane, 56.25% − 43.75rem)
+       main column   M = 61.2% of the pane, at most 55rem
+       note gap      M ÷ 33
+       note column   M ÷ 3
+       Live Preview  M × 12/11 (at most 60rem)
+   so the reading page (M + gap + note) is 1.25 × the editor's column.
+
+   Everything is relative to the PANE, not the window: `vw` ignored the
+   sidebars. `cqi` in an unregistered custom property is resolved where
+   the token is USED, against the nearest container: `tufte-pane` in
+   Reading view, `tufte-editor` in Live Preview, both as wide as the
+   pane. The tokens exist on note panes only. Canvas cards, hover
+   previews, modals and PDF export have neither the tokens nor the
+   containers and keep their own geometry; the var() fallbacks here and
+   in the companion plugins carry the earlier values for them.
+   The ≤760px and phone rules live in the responsive tail at the end of
+   this file, together with every other breakpoint rule.
    ------------------------------------------------------------------ */
+.workspace-leaf-content[data-type="markdown"] {
+  --tufte-main-width:   min(55rem, 61.2cqi);
+  --tufte-note-gap:     calc(var(--tufte-main-width) / 33);
+  --tufte-note-width:   calc(var(--tufte-main-width) / 3);
+  --tufte-full-bleed:   calc(var(--tufte-note-gap) + var(--tufte-note-width));
+  --tufte-editor-width: calc(var(--tufte-main-width) * 12 / 11);
+  --tufte-page-edge:    max(12.5cqi, 56.25cqi - 43.75rem);
+  --tufte-page-end:     0px;       /* the main column's own cap leaves the gutter */
+}
+
 .markdown-reading-view {
   container-type: inline-size;
   container-name: tufte-pane;
   /* Obsidian's "Readable line length" (ON by default) applies
      `.markdown-preview-view.is-readable-line-width .markdown-preview-sizer
-     { max-width: var(--file-line-width); margin: auto }` at 0,3,0 —
-     outranking the plain sizer rule below. Left unhandled, that caps
-     the reading measure at Obsidian's 700px default and CENTERS the
-     column inside the padding box, silently turning the 7:3 gutter
-     into ~1:1 on wide panes and making the full-bleed pulls (-30cqi)
-     stop short of the pane edge. Feed the token our own measure here
-     so both code paths agree… */
+     { max-width: var(--file-line-width); margin: auto }` at 0,3,0. The
+     sizer rules below override it; the token (which the in-note search
+     bar reads too) is fed the measure's maximum so nothing falls back
+     to Obsidian's 700px. */
   --file-line-width: 55rem;
 }
 /* Scoped under .markdown-reading-view: a bare `.markdown-preview-view`
    also matches every OTHER surface that renders markdown — Obsidian's
    Release Notes tab, hover popovers, modals — none of which sit inside
-   a tufte-pane container, so `30cqi` falls back to ≈30% of the WINDOW
-   there and crushed the Release Notes column to a sliver (reported
+   a tufte-pane container, so a `cqi` gutter falls back to a share of the
+   WINDOW there and crushed the Release Notes column to a sliver (reported
    2026-08-13). Real file panes are the only place the marginalia
    gutter exists; every other surface keeps Obsidian's own geometry
    (the Tufte type itself still inherits). The responsive-tail and
    phone overrides repeat this scope so they keep outranking it. */
 .markdown-reading-view .markdown-preview-view {
-  padding-left: clamp(2rem, 4cqi, 5rem);
-  padding-right: 30cqi;            /* the marginalia gutter ≈ 30% of the pane */
+  padding-left: var(--tufte-page-edge, clamp(2rem, 4cqi, 5rem));
+  padding-right: var(--tufte-page-end, 30cqi);
 }
 
 .markdown-reading-view .markdown-preview-view .markdown-preview-sizer {
-  max-width: 55rem;
+  max-width: var(--tufte-main-width, 55rem);
 }
 /* …and left-anchor the sizer against the readable-line-width centering:
    app.css's rule is (0,3,0); the reading-view scope lifts this to
@@ -1086,15 +1120,12 @@ body.theme-dark {
   margin-right: auto;
 }
 
-/* Live Preview: a single, comfortably-readable column. The marginalia
-   gutter only exists in Reading view; the editor is a single column
-   capped at ~60rem (≈960px / ~70ch) — the standard web body-text
-   width — and centered in the pane. Overrides Obsidian's own
-   --file-line-width so the "Readable line length" setting doesn't
-   double-cap or fight the theme. */
+/* Live Preview: a single column, with no marginalia gutter. This is the
+   general case — editors outside a note pane, and phones: at most 60rem
+   and centered. Overrides Obsidian's own --file-line-width so the
+   "Readable line length" setting doesn't double-cap or fight the theme. */
 .markdown-source-view.mod-cm6 {
-  --tufte-editor-width: 60rem;
-  --file-line-width: var(--tufte-editor-width);
+  --file-line-width: 60rem;
 }
 .markdown-source-view.mod-cm6 .cm-sizer {
   /* !important on this rule and the .cm-content one below: the competitor
@@ -1103,7 +1134,7 @@ body.theme-dark {
      clear it on paper, but Live Preview geometry is a real CodeMirror
      widget and cannot be verified in a static harness — so the provable
      tool is used instead of the clever one. */
-  max-width: var(--tufte-editor-width) !important;
+  max-width: var(--file-line-width) !important;
   width: 100% !important;
   margin-left: auto !important;
   margin-right: auto !important;
@@ -1117,8 +1148,50 @@ body.theme-dark {
   box-sizing: border-box !important;
 }
 
+/* Live Preview in a note pane: the text starts on the page edge, where
+   Reading view's does. The 1.5rem inner padding (room for fold arrows
+   and list markers) stands outside the text column, so the box starts
+   that much earlier; in a pane so narrow that the page edge is smaller,
+   the padding shrinks to it.
+   The container is the source view itself, for two reasons: it is as
+   wide as the pane (the scroller inside it loses its padding and its
+   scrollbar gutter, so its cqi would differ from Reading view's), and
+   it stands outside .cm-editor, so CodeMirror's scroller, gutters,
+   selection layer and tooltips all keep the containing blocks they
+   had. The child combinators keep a table cell's nested editor out.
+   Phones keep the general case above. */
+@media not all and (max-width: 600px) {
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 {
+    container-type: inline-size;
+    container-name: tufte-editor;
+    --tufte-editor-inset: min(1.5rem, var(--tufte-page-edge));
+  }
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller {
+    padding-left: 0;
+    padding-right: 0;
+  }
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller > .cm-sizer {
+    /* !important to outrank the general rule, which carries it. */
+    max-width: calc(var(--tufte-editor-width) + 2 * var(--tufte-editor-inset)) !important;
+    margin-left: calc(var(--tufte-page-edge) - var(--tufte-editor-inset)) !important;
+    margin-right: 0 !important;
+  }
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller > .cm-sizer > .cm-contentContainer > .cm-content {
+    padding-left: var(--tufte-editor-inset) !important;
+    padding-right: var(--tufte-editor-inset) !important;
+  }
+  /* The title, the properties and the backlinks are siblings of the
+     text, outside its padding: the same inset puts them on its edge. */
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 > .cm-editor > .cm-scroller > .cm-sizer > :is(.inline-title, .metadata-container, .embedded-backlinks) {
+    margin-left: var(--tufte-editor-inset);
+    margin-right: var(--tufte-editor-inset);
+  }
+}
+
 .markdown-preview-view p,
-.markdown-source-view.mod-cm6 .cm-line {
+.markdown-source-view.mod-cm6:not(.is-live-preview) .cm-line,
+.markdown-source-view.mod-cm6 .cm-line:not(.HyperMD-header) {   /* Live Preview's headings keep
+                                                                   --hN-line-height, as in Reading view */
   line-height: var(--line-height-normal);
 }
 
@@ -1133,54 +1206,119 @@ body.theme-dark {
 }
 
 /* Headings — all italic, four-step hierarchy with the upright Title above
-   them (Title > H1 > H2 > H3). Spacing is set explicitly in *lines of body
-   text* (--tufte-line = one body line), before (margin-top) and after
-   (margin-bottom) each level:
-       H1    — 3 lines before, 1 line after
-       H2    — 1 line  before, 1 line  after
-       H3/H4 — 1 line  before, 1 line  after
-   Both margins are !important because Obsidian's app.css spaces headings
-   with `h1..h6 { margin-block: var(--p-spacing) }` and headings-after-content
-   with `… + div > :is(h1..h6){ margin-top: var(--heading-spacing) }` (0,2,3),
-   and zeroes the FIRST block's margin-top with
-   `… > .markdown-preview-pusher + div:not(.mod-ui) > :first-child
-   sets margin-top to 0` (0,5,1). Both margins are !important because that
-   second rule is the one that matters: a note, embed or hover-popover
-   whose first block IS a heading must still keep its top margin, and
-   out-specifying (0,5,1) would take a six-class selector stack — worse
-   craft than one documented !important. (A (0,3,1) class repeat was
-   tried and reverted: it clears the (0,2,3) rule but loses to the
-   first-block one.) The block after a heading also carries its own
-   top margin (a paragraph's --p-spacing = 1 line); since adjacent vertical
-   margins collapse to the larger, every level's 1-line "after" simply
-   coincides with that gap — so each value renders as written regardless of
-   what follows. (H1 carried 2 lines after until 2026-08-11, which read as
-   an extra blank line under the heading; narrowed to 1 so the heading
-   binds to its section — the asymmetric 3-before/1-after is the classic
-   heading-belongs-to-what-follows cue.) */
-.markdown-preview-view h1 {
+   them (Title > H1 > H2 > H3). A heading belongs to the text below it, so
+   it stands further from the text above: 3, 2 and 1.5 lines before H1, H2
+   and the rest (--tufte-above-*), 1 line after each. Tufte CSS does the
+   same more strongly (H2: 2.75 lines before, 0.7 after). Until 1.26.0 an
+   H2 or H3 had one line on both sides and floated between two sections,
+   and Live Preview had spacing of its own.
+   Margins are !important because app.css spaces headings after content
+   with `… + div > :is(h1..h6){ margin-top: var(--heading-spacing) }`
+   (0,2,3) and zeroes the first block's margin-top (0,5,1); a note, embed
+   or hover-popover that opens with a heading keeps its top margin.
+   Adjacent margins collapse to the larger, so the one line after a
+   heading coincides with the next paragraph's own. */
+.markdown-preview-view :is(h1, h2, h3, h4) {
   font-style: italic;
   font-weight: 400;
   letter-spacing: -0.005em;
-  margin-top: calc(var(--tufte-line) * 3) !important;     /* 3 lines before H1 */
-  margin-bottom: var(--tufte-line) !important;            /* 1 line after H1   */
+}
+.markdown-preview-view :is(h1, h2, h3, h4, h6) {
+  margin-top: calc(var(--tufte-line) * var(--tufte-above-h3)) !important;
+  margin-bottom: var(--tufte-line) !important;
+}
+.markdown-preview-view h1 {
+  margin-top: calc(var(--tufte-line) * var(--tufte-above-h1)) !important;
 }
 .markdown-preview-view h2 {
-  /* Same two competitors as H1 — see the comment above that rule. */
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  margin-top: var(--tufte-line) !important;               /* 1 line before H2 */
-  margin-bottom: var(--tufte-line) !important;            /* 1 line after H2  */
+  margin-top: calc(var(--tufte-line) * var(--tufte-above-h2)) !important;
 }
-.markdown-preview-view h3,
-.markdown-preview-view h4 {
-  /* Same two competitors as H1 — see the comment above that rule. */
-  font-style: italic;
-  font-weight: 400;
-  letter-spacing: -0.005em;
-  margin-top: var(--tufte-line) !important;               /* 1 line before H3/H4 */
-  margin-bottom: var(--tufte-line) !important;            /* 1 line after H3/H4  */
+/* One line above an H2 or lower that opens the note, and in embeds, canvas
+   cards and hover previews, which are small pages. */
+.markdown-preview-section > .mod-ui + div:not(.mod-ui) > :is(h2, h3, h4, h6),
+.markdown-embed {
+  --tufte-above-h2: 1;
+  --tufte-above-h3: 1;
+}
+/* One line above any heading that follows another heading, or stands in a
+   callout, a quote or a list. */
+.markdown-preview-view :is(.el-h1, .el-h2, .el-h3, .el-h4, .el-h5, .el-h6) + div > :is(h1, h2, h3, h4, h6),
+.markdown-preview-view :is(h1, h2, h3, h4, h5, h6) + :is(h1, h2, h3, h4, h6),
+.markdown-preview-view :is(blockquote, li),
+.callout {
+  --tufte-above-h1: 1;
+  --tufte-above-h2: 1;
+  --tufte-above-h3: 1;
+}
+
+/* The same spacing in Live Preview, where each line of the note is a box
+   of its own: a blank line in the note is one line of it, and padding
+   adds the rest. (Padding, never margin: the editor measures line boxes.)
+   app.css gives every heading one line of padding whatever its level. */
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header {
+  --tufte-above: var(--tufte-above-h3);
+  padding-top: calc(var(--tufte-line) * (var(--tufte-above) - 1));
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header-1 {
+  --tufte-above: var(--tufte-above-h1);
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header-2 {
+  --tufte-above: var(--tufte-above-h2);
+}
+/* No blank line above the heading, or below it. (.HyperMD-header-line is
+   the row of === or --- under an underlined heading: a line already.) */
+.markdown-source-view.mod-cm6.is-live-preview :not(.HyperMD-empty-line, .cm-gap) + .cm-line.HyperMD-header {
+  padding-top: calc(var(--tufte-line) * var(--tufte-above));
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header:has(+ :not(.HyperMD-empty-line, .HyperMD-header, .HyperMD-header-line)) {
+  padding-bottom: var(--tufte-line);
+}
+/* heading after heading */
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header + .cm-line.HyperMD-header {
+  padding-top: var(--tufte-line);
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header + .cm-line.HyperMD-empty-line + .cm-line.HyperMD-header {
+  padding-top: 0;
+}
+/* a horizontal rule stands in the middle of a line of its own */
+.markdown-source-view.mod-cm6.is-live-preview .hr + .cm-line.HyperMD-header {
+  padding-top: calc(var(--tufte-line) * (var(--tufte-above) - 0.5));
+}
+.markdown-source-view.mod-cm6.is-live-preview .hr + .cm-line.HyperMD-empty-line + .cm-line.HyperMD-header {
+  padding-top: calc(var(--tufte-line) * (var(--tufte-above) - 1.5));
+}
+/* The note opens with a heading, or with a blank line and a heading. The
+   title above it, when shown, already leaves half a line. (The editor
+   keeps a note's properties as an empty first box without a class.) */
+.show-inline-title .workspace-leaf-content[data-type="markdown"] .markdown-source-view.mod-cm6.is-live-preview .cm-content {
+  --tufte-title-gap: 0.5;
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.HyperMD-header:is(:first-child, div:not([class]):first-child + *) {
+  padding-top: calc(var(--tufte-line) * (1 - var(--tufte-title-gap, 0)));
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.HyperMD-header-1:is(:first-child, div:not([class]):first-child + *) {
+  padding-top: calc(var(--tufte-line) * (var(--tufte-above-h1) - var(--tufte-title-gap, 0)));
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.HyperMD-empty-line:is(:first-child, div:not([class]):first-child + *) + .cm-line.HyperMD-header {
+  padding-top: 0;
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-content > .cm-line.HyperMD-empty-line:is(:first-child, div:not([class]):first-child + *) + .cm-line.HyperMD-header-1 {
+  padding-top: calc(var(--tufte-line) * (var(--tufte-above-h1) - 1 - var(--tufte-title-gap, 0)));
+}
+/* Properties shown above it leave 2rem. */
+.markdown-source-view.mod-cm6.is-live-preview.show-properties .cm-content > div:not([class]):first-child + .cm-line.HyperMD-header {
+  padding-top: 0;
+}
+.markdown-source-view.mod-cm6.is-live-preview.show-properties .cm-content > div:not([class]):first-child + .cm-line.HyperMD-header-1 {
+  padding-top: max(0px, calc(var(--tufte-line) * var(--tufte-above-h1) - 2rem));
+}
+.markdown-source-view.mod-cm6.is-live-preview.show-properties .cm-content > div:not([class]):first-child + .cm-line.HyperMD-empty-line + .cm-line.HyperMD-header.HyperMD-header-1 {
+  padding-top: max(0px, calc(var(--tufte-line) * (var(--tufte-above-h1) - 1) - 2rem));
+}
+/* The editor's invisible 1em spacer images stand taller than a heading's
+   tight line and would push it down. */
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header .cm-widgetBuffer {
+  height: 0.8em;
 }
 
 /* The document Title — Obsidian's inline title (the note's filename
@@ -1201,20 +1339,18 @@ body.theme-dark {
   margin-bottom: calc(var(--tufte-line) * 0.5);
 }
 
-/* Title runs the FULL pane width in Reading view — across the 30cqi
-   marginalia gutter — instead of stopping at the text column like body
-   text (the Issues-record fix). Same proven technique as the Tufte
-   Figures plugin's [!figure-full]: a negative right margin exactly
-   equal to the gutter pulls the box out to the view's own padding
-   edge and no further, so it cannot trigger horizontal scroll. Scoped
-   under .markdown-reading-view because that is the only place the
-   tufte-pane container (and therefore a meaningful cqi) exists —
-   without the guard, a hover-popover would resolve 30cqi against the
-   viewport and bleed. Reset at ≤760px in the responsive tail, where
-   the gutter itself is reclaimed. Long titles wrap as before (the
-   rule only widens the box). */
+/* Title runs the FULL page width in Reading view — text column, gap and
+   note column — instead of stopping at the text column like body text
+   (the Issues-record fix). Same technique as the Tufte Figures plugin's
+   [!figure-full]: a negative right margin as wide as the gap and the
+   note column together, which ends short of the pane edge, so it cannot
+   trigger horizontal scroll. Scoped under .markdown-reading-view because
+   that is the only place the tufte-pane container (and therefore a
+   meaningful cqi) exists. Reset at ≤760px in the responsive tail, where
+   the notes collapse. Long titles wrap as before (the rule only widens
+   the box). */
 .markdown-reading-view .markdown-preview-view .inline-title {
-  margin-right: -30cqi;
+  margin-right: calc(-1 * var(--tufte-full-bleed, 30cqi));
 }
 
 /* Heading titles. A preview of a heading link ([[Note#Heading]]) shows
@@ -1547,6 +1683,50 @@ body {
   background: transparent !important;
 }
 
+/* Table borders — off by default; the "Table borders" toggle in Tufte
+   Suite's settings sets the body class. Drawn after a Japanese railway
+   timetable in one of Tufte's books: tone, not line weight, sets the
+   labels apart. One beige band runs along the headings and down the
+   first column; ochre hairlines frame the table, part its rows and close
+   the first column. No other verticals: alignment draws those columns.
+   With the band behind them the headings drop the bold, and heading and
+   data rows are one height. */
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) table {
+  border: 1px solid var(--tufte-table-line) !important;
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) :is(th, td) {
+  border-block-start: 1px solid var(--tufte-table-line) !important;
+  padding: 0.32em 0.9em !important;
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) :is(th, td:first-child:not(:only-child)) {
+  background: var(--tufte-table-band) !important;
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) :is(th, td):first-child:not(:only-child) {
+  border-inline-end: 1px solid var(--tufte-table-line) !important;
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) th {
+  font-weight: var(--font-weight);
+  line-height: inherit;
+}
+/* Cells of fractional width leave a hair of paper between them; the
+   shadow keeps the heading band in one piece. Always to the right, on
+   every heading but the rightmost; ruled lines are painted above it.
+   The right-to-left rules stand apart: an engine without :dir() drops
+   them alone. */
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) th:not(:last-child) {
+  box-shadow: 1px 0 var(--tufte-table-band);
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) th:dir(rtl):not(:first-child) {
+  box-shadow: 1px 0 var(--tufte-table-band);
+}
+body.tufte-table-borders :is(.markdown-rendered, .markdown-preview-view, .markdown-source-view.mod-cm6 .cm-content) th:dir(rtl):first-child {
+  box-shadow: none;
+}
+/* A callout has the band's own ground: one tone darker there. */
+body.tufte-table-borders .callout {
+  --tufte-table-band: color-mix(in srgb, var(--tufte-table-line) 35%, var(--tufte-callout-bg));
+}
+
 /* Wide-table containment — Obsidian wraps every top-level Reading-view
    table in a bare `div.el-table` that it ships no rule for, and
    `.markdown-preview-view` computes overflow-x:auto (pairing visible
@@ -1585,6 +1765,12 @@ body {
    widget's own overflow-x scrolls it, as before. */
 .markdown-source-view.mod-cm6 .cm-table-widget .table-wrapper {
   margin-inline: auto;
+}
+/* The widget keeps room for its drag handles above and below the table;
+   the table's own margin gives that much back, so the table stands as
+   far from the text as in Reading view. */
+.markdown-source-view.mod-cm6 .cm-table-widget table {
+  margin-block: calc(1.6rem - var(--table-drag-handle-size)) !important;
 }
 .markdown-source-view.mod-cm6 .cm-table-widget {
   --table-selection: var(--tufte-wash-select);
@@ -1625,6 +1811,15 @@ body {
   margin-top: 1.8rem !important;
   margin-bottom: 0.15rem !important;
 }
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header-5 {
+  padding-top: calc(1.8rem - var(--tufte-line));
+}
+.markdown-source-view.mod-cm6.is-live-preview :not(.HyperMD-empty-line, .cm-gap) + .cm-line.HyperMD-header-5 {
+  padding-top: 1.8rem;
+}
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header-5:has(+ :not(.HyperMD-empty-line, .HyperMD-header, .HyperMD-header-line)) {
+  padding-bottom: 0.15rem;
+}
 .markdown-source-view.mod-cm6 .cm-header-5,
 .markdown-source-view.mod-cm6 .HyperMD-header-5 {
   /* Must be !important: app.css declares `.HyperMD-header .cm-header-1..6
@@ -1636,6 +1831,10 @@ body {
   font-weight: min(900, calc(var(--tufte-sans-weight) + 200)) !important;   /* same derived step as Reading view */
   font-style: normal !important;
   font-size: 1.1em !important;
+}
+/* the title's text sits in its line; the size counts once */
+.markdown-source-view.mod-cm6.is-live-preview .HyperMD-header-5 .cm-header-5 {
+  font-size: inherit !important;
 }
 
 /* Title grouping — the H5 title, its optional italic subtitle line, and
@@ -2030,7 +2229,8 @@ body:not(.is-mobile) .markdown-rendered pre:hover > code[class*="language-"]::be
 /* The top band, matching Reading view's: the begin line's own 1.5em
    line box plus 0.7em makes 2.2em. The end line needs nothing — its
    empty line box IS the bottom air. */
-.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin {
+.markdown-source-view.mod-cm6 .cm-line.HyperMD-codeblock-begin,
+.markdown-source-view.mod-cm6.is-live-preview .cm-line.HyperMD-header + .cm-line.HyperMD-codeblock-begin {   /* app.css zeroes the line after a heading */
   padding-top: 0.7em;
 }
 /* Every token class inside a fence, at (0,5,0) — over app.css's bare
@@ -2248,7 +2448,7 @@ body:not(.is-mobile) .markdown-rendered pre:hover > code[class*="language-"]::be
 .markdown-preview-view hr {
   border: none;
   border-top: 1px solid var(--tufte-rule);
-  margin: 2rem 0;
+  margin: calc(var(--tufte-line) * 1.5) 0;   /* as in Live Preview: a blank line and half the rule's own */
 }
 
 /* ------------------------------------------------------------------
@@ -2658,13 +2858,13 @@ body:not(.is-mobile) .markdown-rendered pre:hover > code[class*="language-"]::be
 
    Tufte's books open a chapter with a full-bleed plate before the
    prose begins. This is the CSS-native equivalent: a [!banner]
-   callout whose embedded image spans the FULL pane width — text
-   column + the 30cqi marginalia gutter — cropped to a restrained
+   callout whose embedded image spans the FULL page width — text
+   column, gap and note column — cropped to a restrained
    band, with the callout chrome suppressed and any trailing text line
    rendered as a quiet caption beneath. Pure CSS: no plugin, no
-   postprocessor. The full-bleed technique (negative -30cqi right
-   margin, cancelled in the responsive tail once the gutter is
-   reclaimed) is copied from the Tufte Figures plugin's [!figure-full]
+   postprocessor. The full-bleed technique (a negative right margin
+   of --tufte-full-bleed, cancelled in the responsive tail once the
+   notes collapse) is copied from the Tufte Figures plugin's [!figure-full]
    mode, so a banner behaves identically to a full-width figure at
    every breakpoint. Scoped under .markdown-reading-view for the same
    reason as the full-bleed title above.
@@ -2683,14 +2883,25 @@ body:not(.is-mobile) .markdown-rendered pre:hover > code[class*="language-"]::be
   display: block;
   float: none;
   width: auto;
-  /* Extend rightward across the full marginalia gutter — identical
+  /* Extend rightward across the gap and the note column — identical
      value and technique to tufte-figures' [!figure-full] rule. No
      !important: this selector (0,4,0) outranks the base .callout
      (0,1,0) for the one property whose value differs (margin, which
      the base sets without !important), and app.css has no
      [data-callout] rule setting geometry at all. */
-  margin: 1.8rem -30cqi 1.8rem 0;
+  margin: 1.8rem calc(-1 * var(--tufte-full-bleed, 30cqi)) 1.8rem 0;
   overflow: visible;
+}
+
+/* [!figure-full] belongs to the Tufte Figures plugin, which reads the
+   same token. A Suite from before the token still pulls by 30cqi, which
+   would run past the pane edge on this page and scroll it sideways: hold
+   it to the page. (0,5,1), over the plugin's own !important (0,4,1);
+   above the 760px breakpoint only, where that plugin's reset applies. */
+@container tufte-pane (width > 760px) {
+  body.tufte-figures-enabled .workspace-leaf-content[data-type="markdown"] .markdown-preview-view .callout[data-callout="figure-full"] {
+    margin-right: calc(-1 * var(--tufte-full-bleed)) !important;
+  }
 }
 
 /* Title and icon are always hidden — a banner is a plate, not a
@@ -2951,14 +3162,14 @@ body {
 }
 
 /* ------------------------------------------------------------------
-   Lists — looser, with a hanging marker
+   Lists — with a hanging marker. Items stand --list-spacing apart, as
+   in Live Preview (1.10 lines; Tufte CSS 1.12).
    ------------------------------------------------------------------ */
 .markdown-preview-view ul,
 .markdown-preview-view ol {
   padding-left: 1.6rem;
 }
 .markdown-preview-view li {
-  margin: 0.3rem 0;
   padding-left: 0.2rem;
 }
 .markdown-preview-view ul li::marker {
@@ -3368,7 +3579,11 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
    Backspace on a focused item remove it too.
    The period is the accent red and is drawn, not typed: it is
    generated content on the item's text, so it is neither stored nor
-   copied, and inline-block keeps a tag's hover underline off it.
+   copied, and inline-block keeps a tag's hover underline off it. It
+   takes no width of its own (the item pads its end by the room the dot
+   needs), so it can never be the piece that wraps to a second line. It
+   hangs on the text span Obsidian writes inside the item, and on the
+   item itself where there is none.
    Items stand --tufte-properties-item-gap apart — the width the
    remove button needs — and a list that wraps keeps the row's pitch
    (no extra gap between its lines).
@@ -3393,9 +3608,17 @@ body:not(.is-phone) .workspace-leaf.mod-active .tree-item-self.has-focus:focus-w
   --pill-color-remove-hover: var(--tufte-ink);
   line-height: inherit;
 }
-.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content::after {
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content {
+  padding-inline-end: 0.3em;
+}
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content:has(> span)::after {
+  content: none;
+}
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content > span::after,
+.metadata-container .metadata-property .metadata-property-value .multi-select-pill-content:not(:has(> span))::after {
   content: ".";
   display: inline-block;
+  width: 0;
   color: var(--tufte-accent);
 }
 /* The remove button: Obsidian's own "x", so a click on it removes
@@ -4391,21 +4614,32 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
    Responsive tail — every breakpoint rule in one place, at the end of
    the file so each reset outranks its own base rule on source order.
    Two thresholds only, shared with both companion plugins:
-     @container tufte-pane 760px — the pane can no longer hold the
-       marginalia gutter (tufte-css's own breakpoint, pane-relative);
+     @container tufte-pane / tufte-editor 760px — the pane can no longer
+       hold the marginalia (tufte-css's own breakpoint, pane-relative);
      @media 600px — phone geometry.
    ============================================================================ */
 
 /* Once the pane is too narrow to hold the gutter, the Tufte Sidenotes /
    Figures plugins collapse the marginalia (notes become click-to-reveal
    toggles, captions drop below their figures) on this same 760px
-   container breakpoint. Reclaim the gutter so the text column uses the
-   full pane — as in tufte-css, where the page runs full-width once the
-   notes collapse — and pull every full-bleed element (title, banner)
-   back to normal width so nothing overshoots the narrower padding box. */
+   container breakpoint. Both modes then take tufte-css's small-screen
+   page, an 84% column between 8% margins, and every full-bleed element
+   (title, banner) returns to the column. The tokens are re-declared
+   inside each container, where a container query can reach. */
+@container tufte-editor (max-width: 760px) {
+  .workspace-leaf-content[data-type="markdown"] .view-content > .markdown-source-view.mod-cm6 > .cm-editor {
+    --tufte-editor-width: 84cqi;
+    --tufte-page-edge: 8cqi;
+    --tufte-editor-inset: min(1.5rem, var(--tufte-page-edge));
+  }
+}
 @container tufte-pane (max-width: 760px) {
+  .workspace-leaf-content[data-type="markdown"] .markdown-preview-view {
+    --tufte-main-width: 84cqi;
+    --tufte-page-edge: 8cqi;
+  }
   .markdown-reading-view .markdown-preview-view {
-    padding-right: clamp(2rem, 4cqi, 5rem);
+    padding-right: var(--tufte-page-end, clamp(2rem, 4cqi, 5rem));
   }
   .markdown-reading-view .markdown-preview-view .inline-title {
     margin-right: 0;
@@ -4487,8 +4721,9 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
    exist there: `@container tufte-pane` rules (the marginalia collapse)
    never fire, and every `cqi` falls back to unreliable viewport units.
    So this block restates the page in % of the containing block: the
-   gutter is 30% of the paper, the column 70%, and each screen measure
-   converts as  x-of-pane ÷ 0.70.  Type follows the css4.pub Tufte
+   gutter is 30% of the paper and the column 70%: paper keeps the 7:3
+   page the screen had before the page tokens, with its 22% notes and 24%
+   pulls converted as  x-of-pane ÷ 0.70.  Type follows the css4.pub Tufte
    print model: 11pt body on a 5mm baseline (--tufte-line: 5mm re-times
    the existing rhythm math), marginalia and captions 9.5pt/4mm. Paper
    size and margins belong to the export dialog — no @page rules here.
@@ -4531,6 +4766,8 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
     --tufte-muted-warm:   #6d6755;
     --tufte-faint:        #6f6f6f;
     --tufte-rule:         #cccccc;
+    --tufte-table-line:   #dccfa6;
+    --tufte-table-band:   #f5f5dc;   /* prints: it marks the headings */
     --tufte-accent:       #a00000;   /* the red prints — Tufte's books keep it */
     --tufte-link:         #1a1a1a;
     --tufte-unresolved:   #877F6C;
@@ -4605,7 +4842,7 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
     orphans: 2;
     widows: 2;
     padding-left: 0 !important;       /* dialog margin is the left margin */
-    padding-right: 30% !important;    /* was 30cqi */
+    padding-right: 30% !important;    /* the paper's own gutter */
     --file-line-width: 100%;          /* defuse readable-line-width */
   }
   /* Defensive: geometry holds with or without a sizer in the print DOM. */
@@ -4628,7 +4865,7 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
   .print ::-webkit-scrollbar {
     display: none !important;
   }
-  /* Title spans column + gutter, as on screen: −30 ÷ 0.70 = −42.86%. */
+  /* Title spans column + gutter: −30 ÷ 0.70 = −42.86%. */
   .print .inline-title {
     margin-right: -42.86%;
     break-after: avoid;
@@ -4694,7 +4931,7 @@ body.is-translucent:not(.is-fullscreen) .workspace-tabs .workspace-tab-header.is
     break-after: avoid;               /* no rule stranded at a page foot */
   }
 
-  /* 4 · Marginalia — Tufte Sidenotes. 22/−24 of the pane ÷ 0.70. */
+  /* 4 · Marginalia — Tufte Sidenotes. 22/−24 of the paper ÷ 0.70. */
   body.tufte-sidenotes-enabled .print .markdown-preview-view .callout[data-callout="sidenote"],
   body.tufte-sidenotes-enabled .print .markdown-preview-view .callout[data-callout="marginnote"] {
     width: 31.43% !important;               /* 22 ÷ 70 */

@@ -12,9 +12,9 @@
 
 ## 主题涵盖什么
 
-- **排印** —— ET Book（内嵌、离线可用；MIT 许可），回落至 Palatino/Georgia；数据、界面乃至（自 1.17.0 起）整个应用外壳皆用 Gill Sans；55rem 的阅读栏宽，外加一条边注栏；凡数字成列之处，一律使用表格用正体数字。**字族与字重皆可调**——衬线、无衬线与中文伴随字体（思源预设、内嵌 Cabin，或任意已装字体）均在 Tufte Suite 的字体设置中选择。
-- **表格与 Bases** —— 散文表格与 Obsidian 的 Bases 数据库视图共用一套取法《Beautiful Evidence》的样张表格规范：表头之下一条细线，不设竖线，对齐自会说话。Bases 的**卡片视图渲染为书架画廊**——无框封面立于同一条架线之上，配以居中的扉页式图注。
-- **章首题图** —— 纯 CSS 实现的 `[!banner]` 标注块，以一幅通栏图版开启一篇笔记，如同 Tufte 书中的章首。
+- **排印** —— ET Book（内嵌、离线可用；MIT 许可），回落至 Palatino/Georgia；数据、界面乃至（自 1.17.0 起）整个应用外壳皆用 Gill Sans；阅读栏最宽 55rem，外加一条宽度为其三分之一的边注栏，实时预览与阅读视图的左缘一致；凡数字成列之处，一律使用表格用正体数字。**字族与字重皆可调**——衬线、无衬线与中文伴随字体（思源预设、内嵌 Cabin，或任意已装字体）均在 Tufte Suite 的字体设置中选择。
+- **表格与 Bases** —— 散文表格与 Obsidian 的 Bases 数据库视图共用一套取法《Beautiful Evidence》的样张表格规范：表头之下一条细线，不设竖线，对齐自会说话。若更习惯边框，可在 Tufte Suite 的设置中打开**表格边框**（默认关闭），Markdown 表格便会取法 Tufte 书中的一张铁路时刻表：表头与首列衬以米色底，表格四周与各行之间以赭色细线分隔。Bases 的**卡片视图渲染为书架画廊**——无框封面立于同一条架线之上，配以居中的扉页式图注。
+- **章首题图** —— 纯 CSS 实现的 `[!banner]` 标注块，以一幅横跨正文栏与边注栏的图版开启一篇笔记，如同 Tufte 书中的章首。
 - **安静的界面** —— 侧边栏、标签页、菜单与关系图谱皆是纸墨本色；玻璃界面为 95% 不透明度加磨砂，并提供整窗半透明模式（三个 Style Settings 滑块）。
 - **中文排印** —— 宋体正文；楷体承担斜体语境（题词、图注、署名）；黑体用于数据标签；行末标点挤压；并为 Windows 准备了 CJK 回落字体。
 - **标签、高亮、标注块** —— 彩色文字而非胶囊；六色辅助色盘的彩度压在主红之下，让红色始终保有指示之义。
@@ -47,7 +47,7 @@
 
 ## 配套插件 —— Tufte Suite
 
-主题可以独立使用，但有一个插件补全了整套 Tufte 写作系统：**[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**。它内含七个模块，每个都可在「设置 → Tufte Suite」中单独开关：
+主题可以独立使用，但有一个插件补全了整套 Tufte 写作系统：**[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**。它内含八个模块，每个都可在「设置 → Tufte Suite」中单独开关：
 
 | 模块 | 功能 |
 |---|---|
@@ -58,9 +58,10 @@
 | **Roam Research Sidebar Mode** | 默认关闭。仿照 Roam Research 的主面板加一个侧边面板，堆叠的标签页呈扁平横条。 |
 | **Explorer Pins and Icons** | 在文件列表中把文件与文件夹置顶于所在文件夹，并为任一项设定图标与颜色。 |
 | **Progress Property** | 新增 Progress（进度）属性类型：把 0 到 100 的数值画成一条进度条，每个里程碑处一个圆点；在属性面板与 Bases 表格中拖动即可设定。 |
+| **Note Banner** | 把笔记 `banner` 属性所指的图片画成一条横幅，置于笔记顶部，并逐渐隐入页面；实时预览与阅读视图中均可见。 |
 
 > **前四者原本是四个独立插件，现已归档。**
-> 它们各自发布至 2026 年 8 月（Tufte Sidenotes 1.7.0、Tufte Figures 1.7.2、Tufte Inline 1.2.0、Tufte Backlinks 1.0.1）；本是一套写作系统，却要装四次、更新四次、分设四处设置。Tufte Suite 1.0.0 取代这四者，**此后所有插件更新只在那里进行**——各独立仓库与本仓库 [`plugins/`](plugins) 中的副本均已冻结，不再更新。另外三个模块为 Suite 而写，从未作为独立插件发布。
+> 它们各自发布至 2026 年 8 月（Tufte Sidenotes 1.7.0、Tufte Figures 1.7.2、Tufte Inline 1.2.0、Tufte Backlinks 1.0.1）；本是一套写作系统，却要装四次、更新四次、分设四处设置。Tufte Suite 1.0.0 取代这四者，**此后所有插件更新只在那里进行**——各独立仓库与本仓库 [`plugins/`](plugins) 中的副本均已冻结，不再更新。另外四个模块为 Suite 而写，从未作为独立插件发布。
 >
 > 迁移不会损失任何功能：Suite 逐字节内嵌了各插件的代码作为模块，行为完全一致；关闭某个模块，就等同于卸载了原来的那个插件。**若你已安装这四个插件，请在启用 Suite 之前先禁用它们**，否则一切都会渲染两遍。Suite 会在首次加载时导入它们的设置与图片拼贴数据，并沿用原有的命令 ID，已绑定的快捷键照常可用。
 
@@ -73,7 +74,7 @@
 
 手动安装依然可行：把[最新 Release](../../releases/latest) 中的 `theme.css` 与 `manifest.json` 放入 `YourVault/.obsidian/themes/Tufte/`；把 [Tufte Suite Release](https://github.com/PleiadesM/tufte-suite/releases/latest) 中的 `main.js`、`manifest.json` 与 `styles.css` 放入 `YourVault/.obsidian/plugins/tufte-suite/`，再在第三方插件中启用。
 
-可选：安装社区插件 **Style Settings**，即可获得玻璃界面的三个滑块（不透明度、模糊、整窗半透明）。字体选择位于 **Tufte Suite 自身的设置**（字体标签页），不在 Style Settings 中。
+可选：安装社区插件 **Style Settings**，即可获得玻璃界面的三个滑块（不透明度、模糊、整窗半透明）。字体选择与**表格边框**开关位于 **Tufte Suite 自身的设置**，不在 Style Settings 中。
 
 ## 环境要求
 
@@ -85,6 +86,7 @@
 - [Tufte CSS](https://github.com/edwardtufte/tufte-css)，Dave Liepmann 与诸位贡献者——本主题所改写的排印源头。
 - [ET Book](https://github.com/edwardtufte/et-book) © Dmitry Krasny、Bonnie Scranton、Edward Tufte、Adam Schwartz——MIT 许可，内嵌于 `theme.css`。
 - [Cabin](https://github.com/impallari/Cabin) © the Cabin Project Authors——SIL OFL 1.1 许可，内嵌于 `theme.css`，作为字体设置随主题分发的无衬线字体。
+- [Simple Banner](https://github.com/eatcodeplay/obsidian-simple-banner) © Sandro Ducceschi——MIT 许可，Tufte Suite 的 Note Banner 模块以它为基础。
 - Edward Tufte 的著作——《The Visual Display of Quantitative Information》《Envisioning Information》《Visual Explanations》《Beautiful Evidence》——这里每一个设计决定背后的权威。
 
 ## 许可
@@ -93,6 +95,18 @@
 
 ## 更新日志
 
+- **1.26.0**（2026-12-30）
+  - 实时预览与阅读视图从同一左缘起排
+  - 页边取自 Tufte CSS，版面最宽 1400px
+  - 阅读视图版面为实时预览栏宽的 1.25 倍
+  - 标题、题图与全宽插图横跨正文栏与边注栏
+  - 窄窗格中两种模式均为 84% 宽的单栏
+  - 两种模式的标题间距一致
+  - 标题之上的间距大于之下
+  - 阅读视图的列表更紧凑
+  - 属性标签后的红色句点不再单独换行
+  - 新增表格边框，在 Tufte Suite 设置中打开
+  - 请与 Tufte Suite 1.6.0 搭配
 - **1.25.0**（2026-11-29）
   - 标注块、代码块与引文最宽为正文栏的 75%
   - 其文字与引文的缩进对齐

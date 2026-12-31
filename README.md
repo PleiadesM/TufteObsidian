@@ -12,9 +12,9 @@ An [Obsidian](https://obsidian.md) theme adapted from [Tufte CSS](https://edward
 
 ## What the theme covers
 
-- **Typography** — ET Book (embedded, offline; MIT-licensed) with Palatino/Georgia fallbacks; Gill Sans for data, chrome, and (since 1.17.0) the whole interface; a 55rem reading measure with a marginalia gutter; lining tabular figures wherever digits stack. **Every face and weight is a knob**: serif, sans and the Chinese companions — Source Han presets, the bundled Cabin, or any installed font — are chosen from Tufte Suite's Typefaces settings.
-- **Tables and Bases** — prose tables and Obsidian's Bases database views share one specimen-table register modeled on *Beautiful Evidence*: a single hairline under the head, no vertical rules, alignment does the work. The Bases **cards view renders as a bookshelf gallery** — frameless covers on a shelf line with centered title-page captions.
-- **Banners** — a CSS-native `[!banner]` callout that opens a note with a full-bleed plate, the way Tufte's chapters open.
+- **Typography** — ET Book (embedded, offline; MIT-licensed) with Palatino/Georgia fallbacks; Gill Sans for data, chrome, and (since 1.17.0) the whole interface; a reading measure of at most 55rem with a marginalia gutter a third as wide, on the same left edge in Live Preview and Reading view; lining tabular figures wherever digits stack. **Every face and weight is a knob**: serif, sans and the Chinese companions — Source Han presets, the bundled Cabin, or any installed font — are chosen from Tufte Suite's Typefaces settings.
+- **Tables and Bases** — prose tables and Obsidian's Bases database views share one specimen-table register modeled on *Beautiful Evidence*: a single hairline under the head, no vertical rules, alignment does the work. If you prefer a frame, the **Table borders** switch in Tufte Suite's settings (off by default) sets Markdown tables after a railway timetable in one of Tufte's books: a beige band behind the headings and the first column, and thin ochre lines around the table and between its rows. The Bases **cards view renders as a bookshelf gallery** — frameless covers on a shelf line with centered title-page captions.
+- **Banners** — a CSS-native `[!banner]` callout that opens a note with a plate across the text column and the gutter, the way Tufte's chapters open.
 - **Quiet chrome** — sidebars, tabs, menus, and the graph in paper-and-ink; glass chrome at 95% opacity with a frost, including a whole-window translucent mode (three Style Settings sliders).
 - **Chinese typography** — 宋体 body, 楷体 for italic contexts (epigraphs, captions, attributions), 黑体 for data labels, punctuation squeeze at wraps, and CJK-aware fallbacks for Windows.
 - **Tags, highlights, callouts** — colored text instead of pills; a six-hue accessory palette held below the accent's chroma so red keeps its pointer meaning.
@@ -47,7 +47,7 @@ If you drag the image into the pane, a modal will pop up and ask you for more de
 
 ## The companion plugin — Tufte Suite
 
-The theme stands alone, but one plugin completes the Tufte writing system: **[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**. It carries seven modules, each switchable on its own in Settings → Tufte Suite:
+The theme stands alone, but one plugin completes the Tufte writing system: **[Tufte Suite](https://github.com/PleiadesM/tufte-suite)**. It carries eight modules, each switchable on its own in Settings → Tufte Suite:
 
 | Module | What it does |
 |---|---|
@@ -58,9 +58,10 @@ The theme stands alone, but one plugin completes the Tufte writing system: **[Tu
 | **Roam Research Sidebar Mode** | Off by default. A main panel and one sidebar panel after Roam Research, with stacked tabs as flat bars. |
 | **Explorer Pins and Icons** | Pin files and folders to the top of their folder in the file explorer, and give any item an icon and a color. |
 | **Progress Property** | A Progress property type: a number from 0 to 100 drawn as a bar, with a dot at each milestone, set by dragging in the Properties panel and in Bases tables. |
+| **Note Banner** | Draws the image named in a note's `banner` property as a band across the top of the note, fading into the page, in Live Preview and Reading view. |
 
 > **The first four used to be four separate plugins, and are now archived.**
-> They shipped individually until August 2026 (Tufte Sidenotes 1.7.0, Tufte Figures 1.7.2, Tufte Inline 1.2.0, Tufte Backlinks 1.0.1); four installs, four update prompts, four sets of settings for what is one writing system. Tufte Suite 1.0.0 supersedes all four, and **all future plugin work happens there** — the standalone repositories and the frozen copies in [`plugins/`](plugins) receive no further updates. The other three modules were written for the Suite and were never separate plugins.
+> They shipped individually until August 2026 (Tufte Sidenotes 1.7.0, Tufte Figures 1.7.2, Tufte Inline 1.2.0, Tufte Backlinks 1.0.1); four installs, four update prompts, four sets of settings for what is one writing system. Tufte Suite 1.0.0 supersedes all four, and **all future plugin work happens there** — the standalone repositories and the frozen copies in [`plugins/`](plugins) receive no further updates. The other four modules were written for the Suite and were never separate plugins.
 >
 > Nothing is lost in the move: the Suite embeds each plugin's code byte-for-byte as a module, so behavior is unchanged, and turning a module off leaves you exactly where the standalone plugin was uninstalled. **If you already run the four, disable them before enabling the Suite** — otherwise everything renders twice. The Suite imports their settings and image-quilt store on first load, and keeps the old command ids so bound hotkeys keep working.
 
@@ -73,7 +74,7 @@ Both halves are in Obsidian's community directories — nothing to download by h
 
 Manual install still works: put `theme.css` and `manifest.json` from the [latest release](../../releases/latest) in `YourVault/.obsidian/themes/Tufte/`; put `main.js`, `manifest.json`, and `styles.css` from the [Tufte Suite release](https://github.com/PleiadesM/tufte-suite/releases/latest) in `YourVault/.obsidian/plugins/tufte-suite/`, then enable it under Community plugins.
 
-Optional: install the community **Style Settings** plugin to get sliders for the glass chrome (opacity, blur, translucent-window sheet). Typeface choices live in **Tufte Suite's own settings** (the Typefaces tabs), not in Style Settings.
+Optional: install the community **Style Settings** plugin to get sliders for the glass chrome (opacity, blur, translucent-window sheet). Typeface choices and the **Table borders** switch live in **Tufte Suite's own settings**, not in Style Settings.
 
 ## Requirements
 
@@ -85,6 +86,7 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 - [Tufte CSS](https://github.com/edwardtufte/tufte-css) by Dave Liepmann and contributors — the typographic source this theme adapts.
 - [ET Book](https://github.com/edwardtufte/et-book) © Dmitry Krasny, Bonnie Scranton, Edward Tufte, Adam Schwartz — MIT license, embedded in `theme.css`.
 - [Cabin](https://github.com/impallari/Cabin) © the Cabin Project Authors — SIL OFL 1.1, embedded in `theme.css` as the bundled sans of the typeface settings.
+- [Simple Banner](https://github.com/eatcodeplay/obsidian-simple-banner) © Sandro Ducceschi — MIT license, the plugin that Tufte Suite's Note Banner module is based on.
 - Edward Tufte's books — *The Visual Display of Quantitative Information*, *Envisioning Information*, *Visual Explanations*, *Beautiful Evidence* — the design authority behind every decision here.
 
 ## License
@@ -93,6 +95,18 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 
 ## Changelog
 
+- **1.26.0** (2026-12-30)
+  - Live Preview and Reading view start on the same left edge
+  - Margins after Tufte CSS, on a page at most 1400px wide
+  - Reading view page 1.25 times the Live Preview column
+  - Titles, banners and full-width figures span text and notes
+  - Narrow panes: one 84% column in both modes
+  - Same spacing around headings in both modes
+  - More space above headings than below
+  - Tighter lists in Reading view
+  - The red period after a property tag no longer wraps
+  - Add table borders, switched on in Tufte Suite's settings
+  - Pair with Tufte Suite 1.6.0
 - **1.25.0** (2026-11-29)
   - Callouts, code blocks and quotations at most 75% wide
   - Their text shares the quotation's indent

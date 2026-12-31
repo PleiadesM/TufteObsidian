@@ -54,8 +54,8 @@
    A hand-ported subset of the Tufte theme (1.18.0) + Tufte Suite reading-view
    rules, flattened for a plain HTML document. Values are the theme's own:
    paper #fffff8, ink #111, Tufte red #a00000, et-book + Songti/Kaiti/黑体
-   fallbacks, 21px/1.55 body, 7:3 column:gutter sized against the pane (cqi),
-   sidenotes floated 22cqi wide and pulled 24cqi into the gutter. Plus a page
+   fallbacks, 21px/1.55 body, the theme's page layout (1.26.0) sized against the
+   pane (cqi): text column to note column 3:1. Plus a page
    shell of its own: a left sidebar (contents + language/appearance switches)
    in the theme's sidebar register, and one-language-at-a-time display.
    ============================================================================ */
@@ -302,7 +302,16 @@ body {
 .tufte-scrim { display: none; }
 
 /* ---- the reading pane ---------------------------------------------------- */
+/* The theme's page (1.26.0), after Tufte CSS: a 12.5% left margin on a page of
+   at most 1400px, centered beyond that. The main column M is 61.2% of the pane,
+   at most 55rem; the note gap is M/33 and the note column M/3. A cqi inside an
+   unregistered custom property is resolved where the token is used. */
 .markdown-reading-view {
+  --tufte-main-width: min(55rem, 61.2cqi);
+  --tufte-note-gap:   calc(var(--tufte-main-width) / 33);
+  --tufte-note-width: calc(var(--tufte-main-width) / 3);
+  --tufte-full-bleed: calc(var(--tufte-note-gap) + var(--tufte-note-width));
+  --tufte-page-edge:  max(12.5cqi, 56.25cqi - 43.75rem);
   container-type: inline-size;
   container-name: tufte-pane;
   flex: 1 1 auto;
@@ -310,7 +319,7 @@ body {
   min-height: 100vh;
 }
 .markdown-preview-view {
-  padding: 32px 30cqi 6rem clamp(2rem, 4cqi, 5rem);   /* right = the marginalia gutter */
+  padding: 32px 0 6rem var(--tufte-page-edge);        /* the column's own cap leaves the gutter */
   line-break: strict;                                 /* 禁则 */
   overflow-wrap: break-word;
 }
@@ -321,7 +330,7 @@ body {
   .markdown-preview-view { text-autospace: ideograph-alpha ideograph-numeric; }
 }
 .markdown-preview-sizer {
-  max-width: 55rem;
+  max-width: var(--tufte-main-width);
   margin-left: 0;
   margin-right: auto;
 }
@@ -329,7 +338,7 @@ body {
 /* ---- head plate (the frontmatter banner), title, properties ------------- */
 .tufte-head-plate {
   display: block;
-  margin: 0 -30cqi calc(var(--tufte-line) * 0.75) 0;   /* full pane, like [!banner] */
+  margin: 0 calc(-1 * var(--tufte-full-bleed)) calc(var(--tufte-line) * 0.75) 0;   /* full width, like [!banner] */
   overflow: hidden;
 }
 .tufte-head-plate img {
@@ -340,7 +349,7 @@ body {
   object-fit: cover;
   object-position: center;
 }
-/* A plate shown whole (the theme's screenshot): full pane, no crop. */
+/* A plate shown whole (the theme's screenshot): full width, no crop. */
 .tufte-head-plate.is-whole img { aspect-ratio: auto; object-fit: contain; }
 
 .inline-title {
@@ -351,7 +360,7 @@ body {
   line-height: 1.1;
   letter-spacing: -0.005em;
   color: var(--tufte-ink);
-  margin: 0 -30cqi calc(var(--tufte-line) * 0.5) 0;   /* runs the full pane width */
+  margin: 0 calc(-1 * var(--tufte-full-bleed)) calc(var(--tufte-line) * 0.5) 0;   /* spans the column and the notes */
 }
 
 /* The three links under the title: a quiet list a step below the prose */
@@ -368,10 +377,11 @@ h1, h2, h3, h4, h6 {
   color: var(--tufte-ink);
 }
 h1 { font-size: 2.29em; line-height: 1.1; margin: calc(var(--tufte-line) * 3) 0 var(--tufte-line); }
-h2 { font-size: 1.57em; line-height: 1.2; margin: var(--tufte-line) 0; }
-h3 { font-size: 1.21em; margin: var(--tufte-line) 0; }
-h4 { font-size: 1.1em;  margin: var(--tufte-line) 0; }
-h6 { font-size: 1em;    margin: var(--tufte-line) 0; }
+h2 { font-size: 1.57em; line-height: 1.2; margin: calc(var(--tufte-line) * 2) 0 var(--tufte-line); }
+h3 { font-size: 1.21em; margin: calc(var(--tufte-line) * 1.5) 0 var(--tufte-line); }
+h4 { font-size: 1.1em;  margin: calc(var(--tufte-line) * 1.5) 0 var(--tufte-line); }
+h6 { font-size: 1em;    margin: calc(var(--tufte-line) * 1.5) 0 var(--tufte-line); }
+:is(h1, h2, h3, h4, h6) + :is(h1, h2, h3, h4, h6) { margin-top: var(--tufte-line); }   /* heading after heading */
 /* H5 is the table-title device: Gill Sans, one weight step up, flush against the table. */
 h5 {
   font-family: var(--font-sans);
@@ -406,14 +416,14 @@ mark {
   padding: 0;
   border-radius: 0;
 }
-hr { border: none; border-top: 1px solid var(--tufte-rule); margin: 2rem 0; }
+hr { border: none; border-top: 1px solid var(--tufte-rule); margin: calc(var(--tufte-line) * 1.5) 0; }
 
 .newthought { font-variant: small-caps; font-size: 1.2em; letter-spacing: 0.05em; }
 .dropcap-cjk { float: left; font-size: 2.9em; line-height: 1; margin: 0.04em 0.12em 0 0; }
 .tufte-leadin { font-family: var(--font-italic); font-style: italic; font-size: 1.1em; margin-right: 1.25em; }
 
 ul, ol { padding-left: 1.6rem; margin: var(--tufte-line) 0; }
-li { margin: 0.3rem 0; padding-left: 0.2rem; }
+li { padding: 0.075em 0 0.075em 0.2rem; }   /* the padding is Obsidian's --list-spacing */
 ul li::marker { color: var(--tufte-muted); }
 
 /* links — a hairline underline, ink at rest, red on hover */
@@ -562,6 +572,7 @@ pre > code[class*="language-"]::before {
 pre > code.language-css      { --tufte-lang: "css"; }
 pre > code.language-markdown { --tufte-lang: "markdown"; }
 pre > code.language-html     { --tufte-lang: "html"; }
+pre > code.language-yaml     { --tufte-lang: "yaml"; }
 pre > code.language-js       { --tufte-lang: "javascript"; }
 
 /* Prism tokens — Gruvbox: the faded set on beige, the bright set on dark paper. */
@@ -676,10 +687,10 @@ pre .token.url { text-decoration: none; }
   margin-top: 0.5rem;
 }
 
-/* [!banner] — the chapter-opening plate: full pane, 4:1 crop, quiet caption */
+/* [!banner] — the chapter-opening plate: column and notes, 4:1 crop, quiet caption */
 .callout[data-callout="banner"] {
   display: block;
-  margin: 1.8rem -30cqi 1.8rem 0;
+  margin: 1.8rem calc(-1 * var(--tufte-full-bleed)) 1.8rem 0;
   overflow: visible;
 }
 .callout[data-callout="banner"] .callout-title { display: none; }
@@ -704,12 +715,17 @@ pre .token.url { text-decoration: none; }
 .callout[data-callout="banner"] .callout-content .image-embed:not(:last-child) { margin-bottom: 0.5rem; }
 
 /* ---- sidenotes & marginnotes (Tufte Sidenotes) --------------------------- */
+/* The Suite moves each note level with its text by script; here the markup puts
+   it there. A sidenote is a <span> inside its paragraph, right after its number,
+   so it floats beside that line; a marginnote comes first in a .tufte-annotated
+   group, before its paragraph. The pull equals note plus gap and there is no
+   left margin, so a float takes no room from the column. */
 .callout[data-callout="sidenote"],
 .callout[data-callout="marginnote"] {
   float: right;
   clear: right;
-  width: 22cqi;                                  /* pane-proportional */
-  margin: 0.3rem -24cqi 1rem 1rem;               /* pulled into the gutter (24 > 22) */
+  width: var(--tufte-note-width);
+  margin: 0.3rem calc(-1 * var(--tufte-full-bleed)) 1rem 0;
   padding: 0;
   font-size: 0.85em;
   line-height: 1.4;
@@ -754,8 +770,8 @@ pre .token.url { text-decoration: none; }
 .callout[data-callout="figure"] .tufte-fig-caption-holder {
   float: right;
   clear: right;
-  width: 22cqi;
-  margin: 0.1rem -24cqi 1rem 1rem;
+  width: var(--tufte-note-width);
+  margin: 0.1rem calc(-1 * var(--tufte-full-bleed)) 1rem 0;
   color: var(--tufte-muted);
   font-size: 0.85em;
   line-height: 1.4;
@@ -781,7 +797,7 @@ pre .token.url { text-decoration: none; }
   display: block;
   float: none;
   width: auto;
-  margin: 1.8rem -30cqi 1.8rem 0;
+  margin: 1.8rem calc(-1 * var(--tufte-full-bleed)) 1.8rem 0;
   overflow: visible;
 }
 .callout[data-callout="figure-full"] .callout-title { display: none; }
@@ -803,8 +819,8 @@ pre .token.url { text-decoration: none; }
 .callout[data-callout="figure-margin"] {
   float: right;
   clear: right;
-  width: 22cqi;
-  margin: 0.3rem -24cqi 1rem 1rem;
+  width: var(--tufte-note-width);
+  margin: 0.3rem calc(-1 * var(--tufte-full-bleed)) 1rem 0;
   padding: 0;
   font-size: 0.85em;
   line-height: 1.4;
@@ -914,19 +930,20 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 /* ---- responsive tail --------------------------------------------------- */
 /* The pane can no longer hold the gutter (tufte-css's own 760px breakpoint,
-   pane-relative): reclaim it, drop full-bleed pulls, collapse marginalia. */
+   pane-relative): an 84% column between 8% margins, no full-width pulls,
+   marginalia collapsed. */
 @container tufte-pane (max-width: 760px) {
-  .markdown-preview-view { padding-right: clamp(2rem, 4cqi, 5rem); }
+  .markdown-preview-view { --tufte-main-width: 84cqi; --tufte-page-edge: 8cqi; }
   .inline-title, .tufte-head-plate, .callout[data-callout="banner"] { margin-right: 0; }
 
   .callout[data-callout="sidenote"] { display: none; }
   sup.tufte-sidenote-ref, sup.footnote-ref { cursor: pointer; user-select: none; -webkit-user-select: none; }
   .callout[data-callout="sidenote"].tufte-sidenote-revealed {
     display: block;
-    float: none;
+    float: left;                                   /* opens below the line that holds the number */
     clear: both;
-    width: auto;
-    max-width: 100%;
+    box-sizing: border-box;
+    width: calc(100% - 1.25rem);
     margin: 0.6rem 0 1rem 1.25rem;
     border-left: 2px solid var(--tufte-accent);
     padding-left: 0.75rem;
@@ -974,6 +991,11 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
     padding-left: 0.75rem;
   }
   .callout[data-callout="marginnote"].tufte-marginnote-revealed .callout-content { display: block; margin-top: 0.45rem; }
+
+  /* a marginnote's toggle comes after its paragraph again */
+  .tufte-annotated { display: flex; flex-direction: column; margin: var(--tufte-line) 0; }
+  .tufte-annotated > p { margin-top: 0; }
+  .tufte-annotated > .callout[data-callout="marginnote"] { order: 1; margin-top: 0; margin-bottom: 0; }
 
   .callout[data-callout="figure-full"] { margin-right: 0; }
   .callout[data-callout="figure-margin"] { float: none; clear: both; width: auto; margin: 1.4rem 0; }
@@ -1053,7 +1075,14 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 @media print {
   .tufte-sidebar, .tufte-sidebar-toggle, .tufte-scrim, .tufte-fig-lightbox { display: none !important; }
   body { display: block; }
-  .markdown-preview-view { padding: 0 30% 0 0; }
+  /* paper keeps the 7:3 page, as in the theme's print block */
+  .markdown-preview-view {
+    --tufte-main-width: min(55rem, 70cqi);
+    --tufte-note-gap:   2cqi;
+    --tufte-note-width: 22cqi;
+    --tufte-full-bleed: 24cqi;
+    padding: 0;
+  }
   .callout[data-callout="sidenote"], .callout[data-callout="marginnote"],
   .callout[data-callout="figure"] .tufte-fig-caption-holder { break-inside: avoid; }
 }
@@ -1127,15 +1156,16 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><a class="external-link" href="https://community.obsidian.md/plugins/tufte-suite" target="_blank" rel="noopener"><span lang="en">The Tufte Suite plugin in the Obsidian community directory</span><span lang="zh-Hans">Obsidian 社区目录中的 Tufte Suite 插件</span></a></li>
 </ul>
 
+<div class="tufte-annotated">
+<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en">中文读者：本页另有中文版——请用侧栏底部的「Language」开关切换。</span><span lang="zh-Hans">正文汉字回落到宋体；所有斜体语境（本条边注除外）以楷体呈现；合成斜体已被禁用，中文永远不会被剪切变形。English readers: switch language in the sidebar.</span></p></div></div>
 <p lang="en"><span class="newthought">Tufte for Obsidian</span> is a port of <a class="external-link" href="https://edwardtufte.github.io/tufte-css/" target="_blank" rel="noopener">Tufte CSS</a> styled for Obsidian. Read this page as a specimen of the theme itself, or open any note in <strong>Reading mode</strong> (<code>⌘E</code>) for the full effect — wide right gutter, italic section headings, hairline rules, and labelled notes floated into the margin alongside their callers.</p>
 
 <p lang="zh-Hans"><span class="dropcap-cjk">本</span>页是一套为 Obsidian 改写的 <a class="external-link" href="https://edwardtufte.github.io/tufte-css/" target="_blank" rel="noopener">Tufte CSS</a> 主题的文档，同时也是这套主题自身的样张。在 Obsidian 中以<strong>阅读视图</strong>（<code>⌘E</code>）打开任意笔记即可获得完整效果——宽阔的右侧边注栏、斜体小节标题、极细分隔线，以及与正文并排浮于页边的带标号旁注。本页的每一句中文，同时都在检验主题的中文排印系统。</p>
+</div>
 
-<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en">中文读者：本页另有中文版——请用侧栏底部的「Language」开关切换。</span><span lang="zh-Hans">正文汉字回落到宋体；所有斜体语境（本条边注除外）以楷体呈现；合成斜体已被禁用，中文永远不会被剪切变形。English readers: switch language in the sidebar.</span></p></div></div>
+<p lang="en">Reading view is a text column plus a marginalia gutter, in the proportion 3 : 1 and sized against the <em>pane</em>, not the window — so opening a sidebar narrows everything gracefully instead of crushing the text. The margins are Tufte CSS's: the text starts 12.5% in from the left edge, on a page at most 1400px wide, which is centered in a wider pane. Live Preview starts on the same edge, so the text does not move sideways when you change modes; its single column is four-fifths as wide as the Reading view page. Headings stand at the same distance from the text in both modes: three lines above H1, two above H2, one and a half above the rest, and one line below each, so that a heading belongs to the text it introduces. The note's title runs over the column and the gutter together, the way a chapter title spans a Tufte page. Once the pane is 760px wide or less (tufte-css's own breakpoint), the gutter is reclaimed: both modes become one column between 8% margins, sidenotes collapse into tap-to-reveal toggles, full-width elements fall back to the text column, and the document still reads on a phone.</p>
 
-<p lang="en">Reading view is a text column plus a marginalia gutter, proportioned ≈ 7 : 3 and sized against the <em>pane</em>, not the window — so opening a sidebar narrows everything gracefully instead of crushing the text. The note's title runs the full width of the pane, column and gutter together, the way a chapter title spans a Tufte page. Once the pane drops under 760px (tufte-css's own breakpoint), the gutter is reclaimed: sidenotes collapse into tap-to-reveal toggles, full-width elements fall back to the text column, and the document still reads on a phone.</p>
-
-<p lang="zh-Hans">阅读视图由正文栏与边注栏组成，比例约为 7 : 3，且按<em>窗格</em>而非窗口取宽——打开侧边栏时版面优雅收窄，而不是被挤垮。笔记标题横贯整个窗格，正文栏与边注栏一并跨越，如同 Tufte 书页上通栏的章题。窗格窄于 760px 时（这是 tufte-css 自己的断点），边注栏被收回：旁注折叠为点按展开的开关，全宽元素退回正文栏，文档在手机上依然可读。</p>
+<p lang="zh-Hans">阅读视图由正文栏与边注栏组成，宽度之比为 3 : 1，且按<em>窗格</em>而非窗口取宽——打开侧边栏时版面优雅收窄，而不是被挤垮。页边沿用 Tufte CSS 的规格：正文从距窗格左缘 12.5% 处起排，整个版面最宽 1400px，窗格再宽便居中。实时预览也从同一处起排，切换模式时文字不会左右移动；它只有一栏，宽度是阅读视图版面的五分之四。标题与正文的间距在两种模式下也相同：一级标题之上空三行，二级标题之上空两行，其余标题之上空一行半，各级标题之下均空一行，使标题紧随其所引领的正文。笔记标题横跨正文栏与边注栏，如同 Tufte 书页上通栏的章题。窗格宽度不超过 760px 时（这是 tufte-css 自己的断点），边注栏被收回：两种模式都只留一栏，左右各空 8%，旁注折叠为点按展开的开关，全宽元素退回正文栏，文档在手机上依然可读。</p>
 
 <div class="callout" data-callout="epigraph"><div class="callout-content"><p><span class="tufte-lang-line" lang="en">The combination of horizontal and vertical positions of this information creates a sort of typographical landscape.</span><span class="tufte-lang-line" lang="zh-Hans">这些信息在水平与垂直方向上的位置组合，构成了一种排印的地景。</span></p><p><em>— Edward Tufte, Beautiful Evidence</em></p></div></div>
 
@@ -1170,21 +1200,19 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <p class="tufte-changelog" lang="zh-Hans"><mark class="tufte-changelog-mark"><a class="internal-link" href="#change-log">更新日志</a></mark>——每次发布带来了什么，见本页末尾。</p>
 
-<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments, rendered backlinks, a two-panel workspace, pins and icons for the file explorer, and a progress bar for properties — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
+<p lang="en">The theme stands alone; <strong>Tufte Suite</strong> completes the writing system — sidenotes, figures, inline ornaments, rendered backlinks, a two-panel workspace, pins and icons for the file explorer, a progress bar for properties, and a banner image across the top of a note — each module switchable on its own in Settings → Tufte Suite, which is also where the theme's typeface choices (Latin and Chinese faces and weights) and the <em>Table borders</em> switch live. If you still run the four standalone plugins the Suite replaced, disable them before enabling it — otherwise everything renders twice. Optional: the community <strong>Style Settings</strong> plugin surfaces the glass-chrome sliders.</p>
 
-<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰、渲染的反向链接、双面板工作区、文件列表的置顶与图标，以及属性的进度条——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
+<p lang="zh-Hans">主题可以独立使用；<strong>Tufte Suite</strong> 补全整套写作系统——旁注、插图、行内装饰、渲染的反向链接、双面板工作区、文件列表的置顶与图标、属性的进度条，以及笔记顶部的横幅图片——每个模块都可在「设置 → Tufte Suite」中单独开关，主题的字体选择（西文与中文的字体及字重）与「表格边框」开关也在那里。若你仍装着 Suite 所取代的四个独立插件，请在启用 Suite 之前先禁用它们，否则一切会渲染两遍。可选：社区插件 <strong>Style Settings</strong> 提供玻璃界面的三个滑块。</p>
 
-<p lang="en">Manual installation still works: put <code>theme.css</code> and <code>manifest.json</code> from a theme release into <code>YourVault/.obsidian/themes/Tufte/</code>, and <code>main.js</code>, <code>manifest.json</code> and <code>styles.css</code> from a Suite release into <code>YourVault/.obsidian/plugins/tufte-suite/</code>. Requirements: Obsidian 1.4.0 or newer (Bases styling targets 1.9+); no fonts to install and no network access — ET Book and Cabin are embedded in the stylesheet.</p>
+<p lang="en">Manual installation still works: put <code>theme.css</code> and <code>manifest.json</code> from a theme release into <code>YourVault/.obsidian/themes/Tufte/</code>, and <code>main.js</code>, <code>manifest.json</code> and <code>styles.css</code> from a Suite release into <code>YourVault/.obsidian/plugins/tufte-suite/</code>. Requirements: Obsidian 1.4.0 or newer (Bases styling targets 1.9+); no fonts to install or download — ET Book and Cabin are embedded in the stylesheet.</p>
 
-<p lang="zh-Hans">手动安装依然可行：把主题 Release 中的 <code>theme.css</code> 与 <code>manifest.json</code> 放入 <code>YourVault/.obsidian/themes/Tufte/</code>；把 Suite Release 中的 <code>main.js</code>、<code>manifest.json</code> 与 <code>styles.css</code> 放入 <code>YourVault/.obsidian/plugins/tufte-suite/</code>。环境要求：Obsidian 1.4.0 或更新版本（Bases 样式面向 1.9+）；无需安装字体，也无需联网——ET Book 与 Cabin 已内嵌于样式表。</p>
+<p lang="zh-Hans">手动安装依然可行：把主题 Release 中的 <code>theme.css</code> 与 <code>manifest.json</code> 放入 <code>YourVault/.obsidian/themes/Tufte/</code>；把 Suite Release 中的 <code>main.js</code>、<code>manifest.json</code> 与 <code>styles.css</code> 放入 <code>YourVault/.obsidian/plugins/tufte-suite/</code>。环境要求：Obsidian 1.4.0 或更新版本（Bases 样式面向 1.9+）；字体无需安装，也无需下载——ET Book 与 Cabin 已内嵌于样式表。</p>
 
 <h3 id="how-to-set-up"><span lang="en">How to set up</span><span lang="zh-Hans">如何设置</span></h3>
 
-<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, seven modules<sup class="tufte-sidenote-ref" data-ref="1">1</sup>. Each does one job:</p>
+<p lang="en">The whole system is one theme and one plugin — <strong>Tufte Suite</strong>, eight modules<sup class="tufte-sidenote-ref">1</sup>.<span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">1</span></span><span class="callout-content">The theme lives at <code>.obsidian/themes/Tufte/</code>, the Suite at <code>.obsidian/plugins/tufte-suite/</code>. ET Book and Cabin are embedded in the stylesheet, so nothing is fetched from the network.</span></span> Each does one job:</p>
 
-<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含七个模块<sup class="tufte-sidenote-ref" data-ref="1">1</sup>。各司其职：</p>
-
-<div class="callout" data-callout="sidenote" data-label="1"><div class="callout-title"><div class="callout-title-inner">1</div></div><div class="callout-content"><p><span lang="en">The theme lives at <code>.obsidian/themes/Tufte/</code>, the Suite at <code>.obsidian/plugins/tufte-suite/</code>. ET Book and Cabin are embedded in the stylesheet, so nothing is fetched from the network.</span><span lang="zh-Hans">主题位于 <code>.obsidian/themes/Tufte/</code>，Suite 位于 <code>.obsidian/plugins/tufte-suite/</code>。ET Book 与 Cabin 已内嵌于样式表，不从网络获取任何字体。</span></p></div></div>
+<p lang="zh-Hans">整套系统就是一款主题加一个插件——<strong>Tufte Suite</strong>，内含八个模块<sup class="tufte-sidenote-ref">1</sup>。<span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">1</span></span><span class="callout-content">主题位于 <code>.obsidian/themes/Tufte/</code>，Suite 位于 <code>.obsidian/plugins/tufte-suite/</code>。ET Book 与 Cabin 已内嵌于样式表，不从网络获取任何字体。</span></span>各司其职：</p>
 
 <ul lang="en">
 <li><strong>Tufte</strong> (the theme) — the typography itself: page geometry, et-book and Gill Sans, headings, tables, callouts, math, tags, the muted application chrome, light and dark alike.</li>
@@ -1195,6 +1223,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Roam Research Sidebar Mode</strong> — off by default: a main panel and one sidebar panel after Roam Research, with stacked tabs as flat bars.</li>
 <li><strong>Explorer Pins and Icons</strong> — pins files and folders to the top of their folder in the file explorer, and gives any item an icon and a color.</li>
 <li><strong>Progress Property</strong> — adds a Progress property type: a number from 0 to 100 drawn as a bar with a dot at each milestone, set by dragging in the Properties panel and in Bases tables.</li>
+<li><strong>Note Banner</strong> — draws the image named in a note's <code>banner</code> property as a band across the top of the note, fading into the page.</li>
 </ul>
 
 <ul lang="zh-Hans">
@@ -1206,13 +1235,15 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><strong>Roam Research Sidebar Mode</strong>——默认关闭：仿照 Roam Research 的主面板加一个侧边面板，堆叠的标签页呈扁平横条。</li>
 <li><strong>Explorer Pins and Icons</strong>——在文件列表中把文件与文件夹置顶于所在文件夹，并为任一项设定图标与颜色。</li>
 <li><strong>Progress Property</strong>——新增 Progress（进度）属性类型：把 0 到 100 的数值画成一条进度条，每个里程碑处一个圆点，在属性面板与 Bases 表格中拖动即可设定。</li>
+<li><strong>Note Banner</strong>——把笔记 <code>banner</code> 属性所指的图片画成一条横幅，置于笔记顶部，并逐渐隐入页面。</li>
 </ul>
 
+<div class="tufte-annotated">
+<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en"><code>⌘</code> is Command, <code>⌥</code> is Option, <code>⌃</code> is Control. On Windows and Linux, read <code>⌥</code> as <code>Alt</code> and <code>⌘</code> as <code>Ctrl</code>.</span><span lang="zh-Hans"><code>⌘</code> 为 Command，<code>⌥</code> 为 Option，<code>⌃</code> 为 Control。Windows 与 Linux 上，<code>⌥</code> 读作 <code>Alt</code>，<code>⌘</code> 读作 <code>Ctrl</code>。</span></p></div></div>
 <p lang="en">There is nothing to configure: every style below is plain Markdown the moment the theme and plugin are on. What <em>is</em> worth setting up is speed. Each style has a command in the palette (<code>⌘P</code>), and every command can carry a hotkey; the table shows the bindings used in the theme's development vault — mnemonic first letters, <code>⌥</code> for inserting, <code>⌃⌥</code> for revising. To bind them, open <strong>Settings → Hotkeys</strong> and search <em>tufte</em>.</p>
 
 <p lang="zh-Hans">无需任何配置：主题与插件一开，下文的每一种样式都只是普通 Markdown。真正值得设置的是<em>速度</em>。每种样式都在命令面板（<code>⌘P</code>）中有一条命令，每条命令都可绑定快捷键；下表列出主题开发库中使用的绑定——按功能首字母记忆，<code>⌥</code> 用于插入，<code>⌃⌥</code> 用于修订。要绑定它们，打开<strong>设置 → 快捷键</strong>，搜索 <em>tufte</em>。</p>
-
-<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en"><code>⌘</code> is Command, <code>⌥</code> is Option, <code>⌃</code> is Control. On Windows and Linux, read <code>⌥</code> as <code>Alt</code> and <code>⌘</code> as <code>Ctrl</code>.</span><span lang="zh-Hans"><code>⌘</code> 为 Command，<code>⌥</code> 为 Option，<code>⌃</code> 为 Control。Windows 与 Linux 上，<code>⌥</code> 读作 <code>Alt</code>，<code>⌘</code> 读作 <code>Ctrl</code>。</span></p></div></div>
+</div>
 
 <h5><span lang="en">The styles, and how to call them</span><span lang="zh-Hans">各种样式，及其调用方式</span></h5>
 <p><em><span lang="en">Type the Markdown by hand, run the command from the palette, or press the keys</span><span lang="zh-Hans">手写 Markdown、从命令面板运行命令，或按下按键</span></em></p>
@@ -1272,11 +1303,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <p lang="zh-Hans"><strong>旁注</strong>（sidenote）是右侧页边中带标号的注释，由正文中对应的上标呼出；<strong>边注</strong>（marginnote）是不带标号的同类物——一句题外话、一个日期、一条缩略说明。有无标号，是二者唯一的区别。</p>
 
-<p lang="en">The quickest way to make one is <code>⌥S</code>, which does the whole thing at once: it places <code>[^N]</code> at the cursor — choosing the next unused number — writes an empty <code>[!sidenote] N</code> callout after the paragraph, and leaves the cursor inside, ready for the note text. <code>⌥M</code> is the same gesture for a marginnote<sup class="tufte-sidenote-ref" data-ref="2">2</sup>.</p>
+<p lang="en">The quickest way to make one is <code>⌥S</code>, which does the whole thing at once: it places <code>[^N]</code> at the cursor — choosing the next unused number — writes an empty <code>[!sidenote] N</code> callout after the paragraph, and leaves the cursor inside, ready for the note text. <code>⌥M</code> is the same gesture for a marginnote<sup class="tufte-sidenote-ref">2</sup>.<span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">2</span></span><span class="callout-content">Sidenotes are labelled notes in the right margin. They're always visible alongside the text that called them — no hover required.</span></span></p>
 
-<p lang="zh-Hans">最快的写法是 <code>⌥S</code>，一次完成全部动作：在光标处放入 <code>[^N]</code>——自动选取下一个未用的编号——在段落之后写出一个空的 <code>[!sidenote] N</code> 标注块，并把光标留在其中，等你输入注文。<code>⌥M</code> 是边注的同一手势<sup class="tufte-sidenote-ref" data-ref="2">2</sup>。</p>
-
-<div class="callout" data-callout="sidenote" data-label="2"><div class="callout-title"><div class="callout-title-inner">2</div></div><div class="callout-content"><p><span lang="en">Sidenotes are labelled notes in the right margin. They're always visible alongside the text that called them — no hover required.</span><span lang="zh-Hans">旁注是右侧页边中带标号的注释。它们始终与呼出它们的正文并排可见——无需悬停。</span></p></div></div>
+<p lang="zh-Hans">最快的写法是 <code>⌥S</code>，一次完成全部动作：在光标处放入 <code>[^N]</code>——自动选取下一个未用的编号——在段落之后写出一个空的 <code>[!sidenote] N</code> 标注块，并把光标留在其中，等你输入注文。<code>⌥M</code> 是边注的同一手势<sup class="tufte-sidenote-ref">2</sup>。<span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">2</span></span><span class="callout-content">旁注是右侧页边中带标号的注释。它们始终与呼出它们的正文并排可见——无需悬停。</span></span></p>
 
 <p lang="en">By hand, the recipe is exactly what the command writes for you: an inline <code>[^N]</code> reference in the prose paired with a <code>[!sidenote] N</code> callout next to it. Whatever you write after <code>[!sidenote]</code> becomes the margin label, so <code>[!sidenote] 1</code>, <code>[!sidenote] 2</code>, and <code>[!sidenote] demo</code> display as <code>1</code>, <code>2</code>, and <code>demo</code> — any short word or initial works. The Markdown for the pair above:</p>
 
@@ -1292,17 +1321,20 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <p lang="zh-Hans">标号存放在标注块的标题里——正是 Obsidian 标准标注块语法放置标题之处。这意味着页边的数字由 Obsidian 自身在标注块挂载的瞬间直接渲染，既不闪烁，也永远不会与你写下的行内 <code>[^N]</code> 不一致。（旧库中的笔记同样可用：正文为 <code>&gt; [^N]: 文字</code> 的 <code>[!sidenote]</code> 标注块，会被配套插件补全为同一形态。）</p>
 
+<div class="tufte-annotated">
+<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en">Pure asides — no reference. Use these for stage directions to the reader.</span><span lang="zh-Hans">纯粹的题外话——不带引用标号。适合写给读者的「舞台提示」。</span></p></div></div>
 <p lang="en">A marginnote needs no inline reference at all — it's just a <code>[!marginnote]</code> callout next to the paragraph it belongs to:</p>
 
 <p lang="zh-Hans">边注则连行内引用都不需要——它只是一个放在所属段落旁的 <code>[!marginnote]</code> 标注块：</p>
+</div>
 
-<div class="callout" data-callout="marginnote"><div class="callout-title"><div class="callout-title-inner">Marginnote</div></div><div class="callout-content"><p><span lang="en">Pure asides — no reference. Use these for stage directions to the reader.</span><span lang="zh-Hans">纯粹的题外话——不带引用标号。适合写给读者的「舞台提示」。</span></p></div></div>
+<p lang="en">In Reading view each note stands level with its text: a sidenote with the line that holds its number, a marginnote with the first line of the paragraph above it. A marginnote goes with the paragraph below instead if it touches only that one in the source, or if it follows a heading. Where notes are crowded, each starts below the one before it.</p>
 
-<p lang="en"><span class="tufte-leadin">Footnotes, meanwhile.</span>Traditional Markdown footnotes are <strong>suppressed</strong> while the Tufte theme and Tufte Sidenotes plugin are active. The bottom-of-page <code>.footnotes</code> section is hidden, and so is the hover popover that normally appears when you mouse over a <code>[^N]</code> reference. What's kept visible is the inline <code>[^N]</code> superscript itself<sup class="tufte-sidenote-ref" data-ref="demo">demo</sup> — the call-point label that points across to the sidenote in the margin.</p>
+<p lang="zh-Hans">在阅读视图中，每条注释都与它所注的文字齐平：旁注对齐标号所在的那一行，边注对齐上方段落的首行。若边注在源文中只紧挨下方的段落，或紧跟在标题之后，则归于下方那一段。注释密集时，后一条依次排在前一条之下。</p>
 
-<p lang="zh-Hans"><span class="tufte-leadin">至于脚注。</span>主题与 Tufte Sidenotes 插件启用期间，传统的 Markdown 脚注被<strong>抑制</strong>：页底的 <code>.footnotes</code> 区域被隐去，鼠标悬停在 <code>[^N]</code> 引用上时通常出现的弹窗也一并隐去。保留的只有行内 <code>[^N]</code> 上标本身<sup class="tufte-sidenote-ref" data-ref="示例">示例</sup>——它是指向页边旁注的呼出标记，标号本身也可以是中文。</p>
+<p lang="en"><span class="tufte-leadin">Footnotes, meanwhile.</span>Traditional Markdown footnotes are <strong>suppressed</strong> while the Tufte theme and Tufte Sidenotes plugin are active. The bottom-of-page <code>.footnotes</code> section is hidden, and so is the hover popover that normally appears when you mouse over a <code>[^N]</code> reference. What's kept visible is the inline <code>[^N]</code> superscript itself<sup class="tufte-sidenote-ref">demo</sup><span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">demo</span></span><span class="callout-content">Like this — a sidenote in the margin called by the small <code>demo</code> label at <code>[^demo]</code> in the body. The label after <code>[!sidenote]</code> is the title Obsidian renders for the callout; the plugin floats it to the left and styles it as a Tufte-red superscript.</span></span> — the call-point label that points across to the sidenote in the margin.</p>
 
-<div class="callout" data-callout="sidenote" data-label="demo" data-label-zh="示例"><div class="callout-title"><div class="callout-title-inner"><span lang="en">demo</span><span lang="zh-Hans">示例</span></div></div><div class="callout-content"><p><span lang="en">Like this — a sidenote in the margin called by the small <code>demo</code> label at <code>[^demo]</code> in the body. The label after <code>[!sidenote]</code> is the title Obsidian renders for the callout; the plugin floats it to the left and styles it as a Tufte-red superscript.</span><span lang="zh-Hans">就像这样——一条由正文中 <code>[^示例]</code> 处的小标号呼出的页边旁注，标号本身就是中文。<code>[!sidenote]</code> 之后的标号是 Obsidian 为标注块渲染的标题；插件把它浮到左侧，排成 Tufte 红的上标。</span></p></div></div>
+<p lang="zh-Hans"><span class="tufte-leadin">至于脚注。</span>主题与 Tufte Sidenotes 插件启用期间，传统的 Markdown 脚注被<strong>抑制</strong>：页底的 <code>.footnotes</code> 区域被隐去，鼠标悬停在 <code>[^N]</code> 引用上时通常出现的弹窗也一并隐去。保留的只有行内 <code>[^N]</code> 上标本身<sup class="tufte-sidenote-ref">示例</sup><span class="callout" data-callout="sidenote"><span class="callout-title"><span class="callout-title-inner">示例</span></span><span class="callout-content">就像这样——一条由正文中 <code>[^示例]</code> 处的小标号呼出的页边旁注，标号本身就是中文。<code>[!sidenote]</code> 之后的标号是 Obsidian 为标注块渲染的标题；插件把它浮到左侧，排成 Tufte 红的上标。</span></span>——它是指向页边旁注的呼出标记，标号本身也可以是中文。</p>
 
 <h3 id="epigraphs"><span lang="en">Epigraphs, and quiet callouts</span><span lang="zh-Hans">题记，与安静的标注块</span></h3>
 
@@ -1358,6 +1390,10 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <p lang="en">Plain tables — with no <code>#####</code> heading above them — render the same way, just without the title. A table wider than the column scrolls quietly inside its own box instead of dragging the whole page sideways.</p>
 
 <p lang="zh-Hans">普通表格——上方没有 <code>#####</code> 标题——渲染方式相同，只是没有表题。过宽的表格会在自身的框内静静横向滚动，而不是把整个页面拖入横向滚动。</p>
+
+<p lang="en">If you prefer a frame, turn on <em>Settings → Tufte Suite → Tables → Table borders</em>. The Markdown tables in your notes then follow a Japanese railway timetable that Tufte reproduces: a beige band behind the headings and the first column, and thin ochre lines around the table and between its rows. No lines run between the data columns. The switch is off by default, and it leaves Bases tables as they are.</p>
+
+<p lang="zh-Hans">若更习惯带边框的表格，可打开 <em>设置 → Tufte Suite → 表格 → 表格边框</em>。笔记中的 Markdown 表格便会取法 Tufte 书中的一张日本铁路时刻表：表头与首列衬以米色底，表格四周与各行之间以赭色细线分隔，数据各栏之间不画竖线。此开关默认关闭，也不影响 Bases 表格。</p>
 
 <p lang="en">Digits are made to stack: the theme explicitly requests <em>lining, tabular</em> figures in every table — each digit the same height <strong>and</strong> width — so columns align even when a fallback face (whose default figures are old-style) steps in. For a column of multi-digit or decimal values, right-align it with a colon in the header separator (<code>| -------: |</code>) so the numbers stack on the ones place.</p>
 
@@ -1475,9 +1511,9 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 
 <h3 id="banners"><span lang="en">Banners</span><span lang="zh-Hans">题图</span></h3>
 
-<p lang="en">A <strong><code>[!banner]</code></strong> callout is Tufte's chapter-opening plate, ported to a note: an image that bleeds across the full pane — text column <em>and</em> the right gutter — cropped to a quiet horizontal band, with the callout chrome dropped entirely. No plugin required; it uses the same full-bleed device as <code>[!figure-full]</code>. The closing plate at the end of this page is one.</p>
+<p lang="en">A <strong><code>[!banner]</code></strong> callout is Tufte's chapter-opening plate, ported to a note: an image that spans the text column <em>and</em> the right gutter, cropped to a quiet horizontal band, with the callout chrome dropped entirely. No plugin required; it uses the same full-width device as <code>[!figure-full]</code>. The closing plate at the end of this page is one.</p>
 
-<p lang="zh-Hans"><strong><code>[!banner]</code></strong> 标注块是 Tufte 书中的章首整幅图版，移植到笔记里：一幅横贯整个窗格——正文栏<em>与</em>右侧边注栏——的图片，裁切为一条安静的横带，标注块的外壳全部隐去。无需插件；它用的正是 <code>[!figure-full]</code> 的同一套全宽手法。本页末尾的整幅图版即是一例。</p>
+<p lang="zh-Hans"><strong><code>[!banner]</code></strong> 标注块是 Tufte 书中的章首整幅图版，移植到笔记里：一幅横跨正文栏<em>与</em>右侧边注栏的图片，裁切为一条安静的横带，标注块的外壳全部隐去。无需插件；它用的正是 <code>[!figure-full]</code> 的同一套全宽手法。本页末尾的整幅图版即是一例。</p>
 
 <pre><code class="language-markdown"><span class="token blockquote punctuation">&gt;</span> [!banner]
 <span class="token blockquote punctuation">&gt;</span> ![[chapter-plate.png]]
@@ -1491,6 +1527,25 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <p lang="en">One thing to know: a banner <strong>crops</strong>. The image is trimmed to a constant 4 : 1 band (3 : 1 on phones) — the same shape at every pane width — with the middle of the image kept. That's what makes it a banner; when a picture should be shown whole, use <code>[!figure-full]</code> instead.</p>
 
 <p lang="zh-Hans">有一点要知道：题图必然<strong>裁切</strong>。图片被裁成恒定 4 : 1 的横带（手机上为 3 : 1）——任何窗格宽度下都是同一形状——保留图片的中段。这正是它与插图的分别；要完整展示图片，请改用 <code>[!figure-full]</code>。</p>
+
+<h4><span lang="en">Note Banner: an image from the properties</span><span lang="zh-Hans">Note Banner：由属性指定的横幅</span></h4>
+
+<p lang="en">The <strong>Note Banner</strong> module of Tufte Suite takes its image from a property instead of a callout. Name an image in the note's <code>banner</code> property and it is drawn as a band across the top of the note, above the title and the properties, fading into the page, in Live Preview as well as in Reading view. The module is on by default and does nothing until a note has the property:</p>
+
+<p lang="zh-Hans">Tufte Suite 的 <strong>Note Banner</strong> 模块不用标注块，而是从属性中取图。在笔记的 <code>banner</code> 属性里填上一张图片，它就成为笔记顶部的一条横幅，位于标题与属性之上，并逐渐隐入页面；实时预览与阅读视图中都会显示。模块默认开启，笔记没有这个属性时什么也不做：</p>
+
+<pre><code class="language-yaml"><span class="token punctuation">---</span>
+<span class="token key atrule">banner</span><span class="token punctuation">:</span> <span class="token string">"[[chapter-plate.webp]]"</span>
+<span class="token punctuation">---</span>
+</code></pre>
+
+<p lang="en">The value can be a link to an image in the vault, a path, or a web address; an image on the web is requested when the note opens, as any web image is. The text of the link sets the position, or repeats the image: <code>"[[image.webp|0x40]]"</code> moves it 0px to the right and 40px down, and <code>"[[image.webp|repeat]]"</code> tiles it. The property's name and the band's height, note offset, corner radius, side margins and fade are set in Settings → Tufte Suite.</p>
+
+<p lang="zh-Hans">属性值可以是指向库中图片的链接、路径，也可以是网址；网络图片在打开笔记时请求，与笔记中的其他网络图片一样。链接的显示文字用来设定位置或平铺：<code>"[[image.webp|0x40]]"</code> 把图片右移 0px、下移 40px，<code>"[[image.webp|repeat]]"</code> 则使其平铺。属性名称以及横幅的高度、笔记偏移、圆角半径、两侧边距与渐隐，都在「设置 → Tufte Suite」中调整。</p>
+
+<p lang="en">Note Banner is a rewrite based on <a class="external-link" href="https://github.com/eatcodeplay/obsidian-simple-banner" target="_blank" rel="noopener">Simple Banner</a> by Sandro Ducceschi, which its author has archived. One button imports Simple Banner's settings. While Simple Banner, Pretty Properties or another banner plugin is enabled, the module draws nothing.</p>
+
+<p lang="zh-Hans">Note Banner 以 Sandro Ducceschi 的 <a class="external-link" href="https://github.com/eatcodeplay/obsidian-simple-banner" target="_blank" rel="noopener">Simple Banner</a> 为基础重写，原插件已由作者归档。Simple Banner 的设置可一键导入。只要 Simple Banner、Pretty Properties 或其他横幅插件仍在启用，本模块就不绘制任何横幅。</p>
 
 <h3 id="code"><span lang="en">Code, restrained</span><span lang="zh-Hans">克制的代码</span></h3>
 
@@ -1601,7 +1656,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li>Build a base and flip it to Cards view to see covers standing on the shelf, then back to its Table view for the finished specimen register.</li>
 <li>Turn on <strong>Translucent window</strong> (Settings → Appearance, macOS) to read on an 85% sheet of paper over your wallpaper — and install Style Settings if you want the three glass sliders.</li>
 <li>Switch this page to 中文 to see the Chinese typographic system at work — 宋体 body, 楷体 italics, mixed-script spacing.</li>
-<li>Open Settings → Tufte Suite → Typefaces to choose faces and weights; open <code>theme.css</code> to tune the page width, gutter ratio, or color tokens.</li>
+<li>Open Settings → Tufte Suite → Typefaces to choose faces and weights; open <code>theme.css</code> to tune the page (its <em>Page layout</em> section holds the column width, the gutter and the left edge) or the color tokens.</li>
 </ol>
 
 <ol lang="zh-Hans">
@@ -1614,7 +1669,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li>建一个 Base 并切到卡片视图，看封面立于架上；再切回表格视图，看完成态的样张字号。</li>
 <li>打开<strong>半透明窗口</strong>（设置 → 外观，macOS），在壁纸之上的一张 85% 的纸上阅读——若想要三个玻璃滑杆，再装上 Style Settings。</li>
 <li>把本页切换到 English，对照阅读西文排印；再切回中文，看宋体正文、楷体斜体与中西文间距如何协作。</li>
-<li>打开设置 → Tufte Suite → 字体，选择字族与字重；打开 <code>theme.css</code> 调整页宽、栏沟比例或颜色令牌。</li>
+<li>打开设置 → Tufte Suite → 字体，选择字族与字重；打开 <code>theme.css</code> 调整版面（正文栏宽、边注栏与左缘都在「Page layout」一节）或颜色令牌。</li>
 </ol>
 
 <h2 id="reference"><span lang="en">Reference</span><span lang="zh-Hans">参考</span></h2>
@@ -1624,6 +1679,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><a class="external-link" href="https://github.com/PleiadesM/tufte-suite" target="_blank" rel="noopener">Tufte Suite</a> — the companion plugin's repository and README</li>
 <li><a class="external-link" href="https://edwardtufte.github.io/tufte-css/" target="_blank" rel="noopener">Tufte CSS</a> — Dave Liepmann and contributors; the typographic source this theme adapts</li>
 <li><a class="external-link" href="https://github.com/edwardtufte/et-book" target="_blank" rel="noopener">ET Book</a> — Dmitry Krasny, Bonnie Scranton, Edward Tufte, Adam Schwartz (MIT), embedded in <code>theme.css</code>; <a class="external-link" href="https://github.com/impallari/Cabin" target="_blank" rel="noopener">Cabin</a> — the Cabin Project Authors (SIL OFL 1.1), embedded as the bundled sans</li>
+<li><a class="external-link" href="https://github.com/eatcodeplay/obsidian-simple-banner" target="_blank" rel="noopener">Simple Banner</a> — Sandro Ducceschi (MIT); the plugin that Tufte Suite's Note Banner module is based on</li>
 <li><a class="external-link" href="https://www.edwardtufte.com" target="_blank" rel="noopener">Edward Tufte</a> — the books this is all modelled on: <em>The Visual Display of Quantitative Information</em>, <em>Envisioning Information</em>, <em>Visual Explanations</em>, <em>Beautiful Evidence</em></li>
 </ul>
 
@@ -1632,6 +1688,7 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <li><a class="external-link" href="https://github.com/PleiadesM/tufte-suite" target="_blank" rel="noopener">Tufte Suite</a>——配套插件的代码仓库与 README</li>
 <li><a class="external-link" href="https://edwardtufte.github.io/tufte-css/" target="_blank" rel="noopener">Tufte CSS</a>——Dave Liepmann 与诸位贡献者；本主题所改写的排印源头</li>
 <li><a class="external-link" href="https://github.com/edwardtufte/et-book" target="_blank" rel="noopener">ET Book</a>——Dmitry Krasny、Bonnie Scranton、Edward Tufte、Adam Schwartz（MIT 许可），内嵌于 <code>theme.css</code>；<a class="external-link" href="https://github.com/impallari/Cabin" target="_blank" rel="noopener">Cabin</a>——the Cabin Project Authors（SIL OFL 1.1），作为随主题分发的无衬线体内嵌</li>
+<li><a class="external-link" href="https://github.com/eatcodeplay/obsidian-simple-banner" target="_blank" rel="noopener">Simple Banner</a>——Sandro Ducceschi（MIT 许可）；Tufte Suite 的 Note Banner 模块以它为基础</li>
 <li><a class="external-link" href="https://www.edwardtufte.com" target="_blank" rel="noopener">Edward Tufte</a>——这一切所取法的书：《The Visual Display of Quantitative Information》《Envisioning Information》《Visual Explanations》《Beautiful Evidence》</li>
 </ul>
 
@@ -1643,6 +1700,18 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4><span lang="en">Tufte (theme)</span><span lang="zh-Hans">Tufte（主题）</span></h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.26.0</strong> (2026-12-30)<ul>
+<li>Live Preview and Reading view start on the same left edge</li>
+<li>Margins after Tufte CSS, on a page at most 1400px wide</li>
+<li>Reading view page 1.25 times the Live Preview column</li>
+<li>Titles, banners and full-width figures span text and notes</li>
+<li>Narrow panes: one 84% column in both modes</li>
+<li>Same spacing around headings in both modes</li>
+<li>More space above headings than below</li>
+<li>Tighter lists in Reading view</li>
+<li>The red period after a property tag no longer wraps</li>
+<li>Add table borders, switched on in Tufte Suite's settings</li>
+<li>Pair with Tufte Suite 1.6.0</li></ul></li>
 <li><strong>1.25.0</strong> (2026-11-29)<ul>
 <li>Callouts, code blocks and quotations at most 75% wide</li>
 <li>Their text shares the quotation's indent</li>
@@ -1715,6 +1784,18 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.26.0</strong>（2026-12-30）<ul>
+<li>实时预览与阅读视图从同一左缘起排</li>
+<li>页边取自 Tufte CSS，版面最宽 1400px</li>
+<li>阅读视图版面为实时预览栏宽的 1.25 倍</li>
+<li>标题、题图与全宽插图横跨正文栏与边注栏</li>
+<li>窄窗格中两种模式均为 84% 宽的单栏</li>
+<li>两种模式的标题间距一致</li>
+<li>标题之上的间距大于之下</li>
+<li>阅读视图的列表更紧凑</li>
+<li>属性标签后的红色句点不再单独换行</li>
+<li>新增表格边框，在 Tufte Suite 设置中打开</li>
+<li>请与 Tufte Suite 1.6.0 搭配</li></ul></li>
 <li><strong>1.25.0</strong>（2026-11-29）<ul>
 <li>标注块、代码块与引文最宽为正文栏的 75%</li>
 <li>其文字与引文的缩进对齐</li>
@@ -1789,6 +1870,17 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 <h4>Tufte Suite</h4>
 
 <ul class="tufte-changelog-list" lang="en">
+<li><strong>1.6.0</strong> (2026-12-30)<ul>
+<li>Add Note Banner, on by default</li>
+<li>Name an image in a note's banner property to show it</li>
+<li>Position or tile the image in the link text</li>
+<li>Import Simple Banner's settings with one button</li>
+<li>Sidenotes level with the line of their number</li>
+<li>Margin notes level with the first line of their paragraph</li>
+<li>Crowded notes stack downward</li>
+<li>Figure captions no longer sit above images in narrow panes</li>
+<li>Add a Table borders switch, off by default</li>
+<li>Pair with theme Tufte 1.26.0</li></ul></li>
 <li><strong>1.5.2</strong> (2026-12-30)<ul>
 <li>Notes with a progress bar no longer keep other notes from opening</li>
 <li>Rows no longer vanish from Bases tables with a progress bar</li></ul></li>
@@ -1839,6 +1931,17 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
 </ul>
 
 <ul class="tufte-changelog-list" lang="zh-Hans">
+<li><strong>1.6.0</strong>（2026-12-30）<ul>
+<li>新增 Note Banner，默认开启</li>
+<li>在笔记的 banner 属性中填入图片，即显示为横幅</li>
+<li>在链接文字中设定图片的位置或平铺</li>
+<li>一键导入 Simple Banner 的设置</li>
+<li>旁注与标号所在的行齐平</li>
+<li>边注与所属段落的首行齐平</li>
+<li>密集的注释依次向下排列</li>
+<li>窄窗格中插图题注不再落在图片上方</li>
+<li>新增「表格边框」开关，默认关闭</li>
+<li>请与主题 Tufte 1.26.0 搭配</li></ul></li>
 <li><strong>1.5.2</strong>（2026-12-30）<ul>
 <li>含进度条的笔记不再妨碍打开其他笔记</li>
 <li>含进度条的 Bases 表格不再丢失行</li></ul></li>
@@ -2015,9 +2118,8 @@ a.internal-link, a.external-link, a.tag, sup.tufte-sidenote-ref, .tufte-changelo
   document.querySelectorAll('sup.tufte-sidenote-ref').forEach(function (sup) {
     sup.addEventListener('click', function () {
       if (!narrow()) return;
-      var label = sup.getAttribute('data-ref');
-      var note = document.querySelector('.callout[data-callout="sidenote"][data-label="' + CSS.escape(label) + '"], .callout[data-callout="sidenote"][data-label-zh="' + CSS.escape(label) + '"]');
-      if (note) note.classList.toggle('tufte-sidenote-revealed');
+      var note = sup.nextElementSibling;
+      if (note && note.matches('.callout[data-callout="sidenote"]')) note.classList.toggle('tufte-sidenote-revealed');
     });
   });
   document.querySelectorAll('.callout[data-callout="marginnote"] .callout-title').forEach(function (t) {
