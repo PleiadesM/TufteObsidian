@@ -1776,6 +1776,19 @@ body.tufte-table-borders .callout {
   --table-selection: var(--tufte-wash-select);
   --table-selection-border-radius: 0;
 }
+/* 4. Editing a cell (2027-01-01): Obsidian puts an editor of its own into
+   the cell, and the page's rules reach it: the text column's side padding
+   pushed the text right and widened the column, the line height made the
+   row taller, and the body weight thinned a heading. Nothing may move, so
+   the editor takes all of it from its cell. */
+.markdown-source-view.mod-cm6 .cm-table-widget .cm-content {
+  padding-left: 0 !important;   /* the page's own carries !important */
+  padding-right: 0 !important;
+  font-weight: inherit;
+}
+.markdown-source-view.mod-cm6 .cm-table-widget :is(.cm-s-obsidian, .cm-scroller, .cm-line) {
+  line-height: inherit;
+}
 .markdown-source-view.mod-cm6 .cm-table-widget .table-row-drag-handle,
 .markdown-source-view.mod-cm6 .cm-table-widget .table-col-drag-handle {
   border-radius: 0;   /* hardcoded --radius-s in app.css, not token-driven */

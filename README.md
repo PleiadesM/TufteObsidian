@@ -95,6 +95,10 @@ Optional: install the community **Style Settings** plugin to get sliders for the
 
 ## Changelog
 
+- **1.26.1** (2027-01-01)
+  - Table cells no longer shift while you edit them
+  - Column headings stay bold while you edit them
+  - Pair with Tufte Suite 1.6.3
 - **1.26.0** (2026-12-30)
   - Live Preview and Reading view start on the same left edge
   - Margins after Tufte CSS, on a page at most 1400px wide
